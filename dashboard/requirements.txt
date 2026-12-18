@@ -1,5 +1,7 @@
 # FSEVAL dashboard (repository only, not part of the sdufseval package).
 # Tested with dash 4.5, plotly 7.2, matplotlib 3.11, networkx 3.7, numpy 2.5, pandas 2.3, scipy 1.18.
+# Figures use Times New Roman; on Linux servers without it, install the metric-compatible Liberation fonts
+# (Debian/Ubuntu: sudo apt install fonts-liberation), else matplotlib's wider DejaVu Serif is used.
 dash>=4.0
 plotly>=6.0
 matplotlib>=3.7

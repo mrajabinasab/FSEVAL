@@ -22,6 +22,9 @@ TAG = "LogisticRegression-6a190a5e"
     ("Fisher_RANDOMFOREST_ACC_10Percent_SI5_CV5_RS0.csv", "Fisher|ACC@RANDOMFOREST|10Percent"),
     ("My_Method_SVM_AUC_100Percent_SI5_CV5_RS0.csv", "My_Method|AUC@SVM|100Percent"),
     ("Fisher_ACC_10Percent_SI5_CV5_RS0.csv", "Fisher|ACC@MEAN|10Percent"),  # mean of the default classifiers
+    ("My_Method_Redundancy_10Percent_RS43.csv", "My_Method|Redundancy|10Percent"),  # custom metric
+    ("Variance_Redundancy_Stability_100Percent_RS43.csv", "Variance|Stability_Redundancy|100Percent"),
+    ("Fisher_Redundancy_10Percent_SI5_CV5_RS43.csv", None),  # custom metrics only come with the RS signature
     ("My_Method_AUC_Stability_100Percent_SI5_CV5_RS0.csv", "My_Method|Stability_AUC@MEAN|100Percent"),
     ("Fisher_CLSACC_10Percent_USI10_RS0.csv", "Fisher|CLSACC|10Percent"),
     ("Fisher_MAP_Stability_100Percent_RS0.csv", "Fisher|Stability_MAP|100Percent"),
@@ -185,3 +188,68 @@ def test_import_both_groups_is_default(tmp_path, monkeypatch):
     _views(tmp_path, monkeypatch)
     state = _import(monkeypatch, {"Mine_CLSACC_100Percent_USI10_RS0.csv": "Dataset,0.05,0.1\nd1,0.9,0.9\n"}, None)
     assert all("Mine" in run.methods_in(run.view_data(v, state)) for v in ("all", "unsupervised", "supervised"))
+
+
+def test_cd_diagram_widens_for_wide_fonts(monkeypatch):
+    """Servers without Times New Roman or Liberation Serif fall back to the wider DejaVu Serif: the diagram widens
+    instead of failing."""
+    import matplotlib.pyplot as plt
+    monkeypatch.setattr(mars, "SERIF", ["DejaVu Serif"])
+    names = ["RandomForest", "HSICLasso", "MutualInfo", "Correlation", "Laplacian", "LassoNet"] * 2
+    scores = pd.Series(np.linspace(40.5, 2.25, 12), index=[f"{n}{i}" for i, n in enumerate(names)])
+    with pytest.raises(ValueError, match="too narrow"):
+        mars.UnifiedPlotter.graph_ranks(scores.values, scores.index, cd=3.0, title="MARS", name="ACC")
+    plt.close("all")
+    fig = run.graph_ranks_fitted(scores, cd=3.0, title="MARS", name="ACC")
+    assert mars.STYLE.width < fig.get_size_inches()[0] <= run.CD_MAX_WIDTH
+    plt.close(fig)
+
+
+def test_menus_follow_the_data(tmp_path, monkeypatch):
+    _views(tmp_path, monkeypatch)  # CLSACC on 5% to 100% only
+    metrics, metric, ranges, rng = run.update_metric_range("all", {}, "ACC", "10Percent")
+    assert (metric, rng) == ("CLSACC", "100Percent")
+    disabled = {o["value"] for o in metrics if o["disabled"]}
+    assert disabled == {"NMI", "ACC", "AUC", "MAP"}
+    assert [o["value"] for o in ranges if o["disabled"]] == ["10Percent"]
+    (tmp_path / "unsupervised" / "Variance_Redundancy_100Percent_RS0.csv").write_text("Dataset,0.05,0.1\nd1,0.5,0.5\n")
+    data, runtime = run.build_views()
+    monkeypatch.setattr(run, "VIEW_DATA", data)
+    metrics, *_ = run.update_metric_range("unsupervised", {}, "CLSACC", "100Percent")
+    assert [o["value"] for o in metrics][-1] == "Redundancy"  # custom metrics after the built-in ones
+
+
+def test_statistics_use_datasets_every_method_has():
+    cols = run.PERCENTAGE_RANGES["100Percent"]["cols"][:2]
+    rec = lambda names, k: [dict(Dataset=d, **{c: (0.1 * i + j) * (1 + k * (i % 2 - 0.5)) for j, c in enumerate(cols)})
+                            for i, d in enumerate(names)]
+    full = {"A|CLSACC|100Percent": rec(["d1", "d2", "d3", "d4", "d5"], 0.1),
+            "B|CLSACC|100Percent": rec(["d1", "d2", "d3", "d4"], 0.2) + [{"Dataset": "d5", cols[0]: "n/a", cols[1]: None}],
+            "C|CLSACC|100Percent": rec([" d1", "d2 ", "d3", "d4", "d5"], -0.3)}
+    X, methods, datasets = run.performance_matrix(full, list(full), "100Percent", ["d4"])
+    assert methods == ["A", "B", "C"] and datasets == ["d1", "d2", "d3"] and X.shape == (3, 3)
+    cd = run.render_cd(full, list(full), "CLSACC", "100Percent", ["d4"], "CLSACC", dpi=50, theme="light")
+    assert cd["standard"] and "N = 3 of 4 datasets" in cd["notes"][0]
+    few = run.render_cd(full, list(full), "CLSACC", "100Percent", ["d3", "d4"], "CLSACC", dpi=50)
+    assert few["standard"] is None and "2 of 3 are shared" in few["notes"][0]
+
+
+def test_figures_grow_with_their_content():
+    short, long_ = ["A", "B"], [f"AVeryLongMethodName{i:02d}" for i in range(60)]
+    assert run.legend_rows(short, run.FULL_WIDTH_PX) == 1
+    assert run.legend_rows(long_, run.HALF_WIDTH_PX) > run.legend_rows(long_, run.FULL_WIDTH_PX) > 1
+    fig_small, fig_big = run.go.Figure(), run.go.Figure()
+    h_small = run.sized_legend(fig_small, short, run.LINE_PLOT_PX, run.FULL_WIDTH_PX, "light")
+    h_big = run.sized_legend(fig_big, long_, run.LINE_PLOT_PX, run.FULL_WIDTH_PX, "light")
+    assert h_big > h_small and fig_big.layout.meta["fit"]["plot"] == run.LINE_PLOT_PX
+    assert fig_big.layout.margin.t == run.TOOLBAR_PX  # the toolbar sits above the plot area
+    assert run.method_style("X", None)["plotly_dash"] in run.PLOTLY_DASHES
+
+
+def test_stability_pdf_widens_for_long_names():
+    import io
+    pypdf = pytest.importorskip("pypdf")
+    width = lambda names: float(pypdf.PdfReader(io.BytesIO(
+        run.publication_bars(names, list(np.linspace(-1, 1, len(names))), "Stability"))).pages[0].mediabox.width) / 72
+    assert width(["LIDFS", "Fisher", "mRMR"]) == pytest.approx(run.PUB_WIDTH_SMALL, abs=0.01)
+    assert run.PUB_WIDTH_SMALL < width([f"AVeryLongSyntheticMethodName{i}" for i in range(3)]) <= run.PUB_WIDTH

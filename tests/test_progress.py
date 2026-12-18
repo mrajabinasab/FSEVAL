@@ -24,7 +24,8 @@ def test_log_files_get_the_ascii_bar(monkeypatch):
 def test_console_without_box_characters_gets_ascii(monkeypatch):
     import io
     raw = io.BytesIO()
-    stream = io.TextIOWrapper(raw, encoding="cp1252")  # Windows, output redirected to a file
+    # Windows, output redirected to a file; newline fixed so the check is the same on every platform
+    stream = io.TextIOWrapper(raw, encoding="cp1252", newline="\n")
     monkeypatch.setattr(F.sys, "stdout", stream)
     F._console_safe()
     print("╔══ FSEVAL ══╗ ║ ─ ·")

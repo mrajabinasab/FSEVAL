@@ -5,6 +5,7 @@ resources/ appear in the "All methods" view only). Imported files are added to e
 Statistics are computed on demand with the MARS engine (mars.py, an unchanged copy).
 """
 import base64
+import dataclasses
 import io
 import os
 import re
@@ -104,6 +105,7 @@ VIEWS = {
 FOLDERS = ('', 'unsupervised', 'supervised')
 
 BENCHMARK_METRICS = ['CLSACC', 'NMI', 'ACC', 'AUC', 'MAP']
+RETIRED_METRICS = {'AAD'}  # written by FSEVAL < 1.4 (replaced by MAP); its files are ignored
 METRIC_NAMES = {
     'CLSACC': 'Clustering accuracy', 'NMI': 'Normalized mutual information', 'ACC': 'Classification accuracy',
     'AUC': 'Area under the ROC curve', 'MAP': 'Mean angular preservation',
@@ -152,6 +154,17 @@ UI_FONT = 'Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", 
 GRAPH_CONFIG = {'displaylogo': False, 'responsive': True,
                 'modeBarButtonsToRemove': ['lasso2d', 'select2d', 'autoScale2d', 'toggleSpikelines']}
 
+# Figure geometry in pixels. Figures grow with their content, so any number of methods fits: the plot area keeps
+# its size and the legend rows (below the plot) or the bars add height. Legend rows are estimated from the method
+# names at a conservative plot width; on narrower screens Plotly's automatic margins make room.
+TOOLBAR_PX = 34                       # top margin: the figure toolbar sits above the plot area, not on the data
+AXIS_PX = 62                          # below the plot area: tick labels and axis title
+LEGEND_ROW_PX = 22
+LINE_PLOT_PX, RUNTIME_PLOT_PX = 400, 320
+BAR_PX = 22                           # per bar of the stability chart
+FULL_WIDTH_PX, HALF_WIDTH_PX = 1100, 500   # plot widths of a full-width and a half-width card on a laptop screen
+PLOTLY_DASHES = ['solid', 'dash', 'dot', 'dashdot']
+
 
 # =================================================================================================
 # Result files
@@ -162,10 +175,13 @@ GRAPH_CONFIG = {'displaylogo': False, 'responsive': True,
 #   {method}_{classifier}_{metric}_{range}_{signature}.csv
 # With a custom classifier (FSEVAL.run(classifier=...)), ACC/AUC signatures end in _{Class}-{hash8}; the classifier
 # is then identified by that tag, and its per-classifier and averaged files hold the same values.
+# Custom metrics (FSEVAL.run(custom_metrics={name: f})) use the plain RS signature: {method}_{name}_{range}_RS{seed}.csv.
+# Their name is the last part before the range, so a custom metric name must not contain '_'. They are taken as
+# higher-is-better, like every built-in metric.
 CUSTOM_CLASSIFIER_TAG = r'[A-Za-z_]\w*-[0-9a-f]{8}'
 RESULT_PATTERN = re.compile(
     r'^(?P<head>.+?)'
-    r'_(?P<metric>' + '|'.join(BENCHMARK_METRICS) + r')'
+    r'_(?P<metric>' + '|'.join(BENCHMARK_METRICS) + r'|[A-Za-z0-9]+)'
     r'(?P<stab>_Stability)?'
     r'_(?P<rng>10Percent|100Percent)'
     r'_(?P<sig>SI\d+_CV\d+_RS\d+|USI\d+_RS\d+|RS\d+)'
@@ -199,6 +215,8 @@ def parse_result_filename(fname):
     if not m:
         return None
     head, metric, tag = m['head'], m['metric'], m['tag']
+    if metric in RETIRED_METRICS or (metric not in BENCHMARK_METRICS and not m['sig'].startswith('RS')):
+        return None  # custom metrics only come with the RS signature
     if metric not in SUPERVISED_METRICS:
         if tag:
             return None
@@ -412,6 +430,21 @@ def exclusion_text(exclusion, view, custom):
     return f"Excluded: {', '.join(ds + me)}" if ds or me else ''
 
 
+def metric_ranges(view, custom):
+    """{metric: ranges} of the performance results of a view, imported results included."""
+    found = {}
+    for k in view_data(view, custom):
+        parts = k.split('|')
+        if len(parts) == 3 and not parts[1].startswith('Stability_'):
+            found.setdefault(parts[1].split('@')[0], set()).add(parts[2])
+    return found
+
+
+def metric_order(metrics):
+    """Built-in metrics in their fixed order, then custom ones."""
+    return [m for m in BENCHMARK_METRICS if m in metrics] + sorted(set(metrics) - set(BENCHMARK_METRICS))
+
+
 def classifier_options(data):
     """Classifiers that have result files: the default ones (default classifier included), then custom ones."""
     found = {k.split('|')[1].split('@')[1] for k in data if k.count('|') == 2 and '@' in k.split('|')[1]}
@@ -429,17 +462,33 @@ def ordered_methods(methods):
     return ordered + sorted(methods - set(ordered))
 
 
+_KNOWN_METHODS = {}
+
+
+def known_methods():
+    """Methods of the installed results (computed once per result set) plus the benchmark's."""
+    data = VIEW_DATA['all']
+    if id(data) not in _KNOWN_METHODS:
+        _KNOWN_METHODS.clear()
+        _KNOWN_METHODS[id(data)] = methods_in(data) | set(BENCHMARK_METHODS)
+    return _KNOWN_METHODS[id(data)]
+
+
 def method_index(method, custom=None):
     """Position of a method among all known methods (benchmark order, then imported ones)."""
-    universe = ordered_methods(methods_in(VIEW_DATA['all']) | set(BENCHMARK_METHODS)
-                               | methods_in(get_session_data(custom) if custom is not None else {}) | {method})
+    universe = ordered_methods(known_methods() | methods_in(get_session_data(custom) if custom is not None else {})
+                               | {method})
     return universe.index(method)
 
 
 def method_style(method, custom=None):
+    """Colour, marker and line style of a method, the same in every view and figure. Past the palette's 18 colours
+    the line style changes too, so colour, marker and line style together tell many methods apart."""
     i = method_index(method, custom)
+    cycle = i // len(PALETTE)
     return {'color': PALETTE[i % len(PALETTE)], 'marker': PLOTLY_MARKERS[i % len(PLOTLY_MARKERS)],
-            'mpl_marker': MPL_MARKERS[i % len(MPL_MARKERS)], 'dash': MPL_DASHES[(i // len(PALETTE)) % len(MPL_DASHES)]}
+            'mpl_marker': MPL_MARKERS[i % len(MPL_MARKERS)], 'dash': MPL_DASHES[cycle % len(MPL_DASHES)],
+            'plotly_dash': PLOTLY_DASHES[cycle % len(PLOTLY_DASHES)]}
 
 
 def lighten(color, amount):
@@ -481,6 +530,36 @@ def themed(fig, theme, **layout):
     )
     fig.update_layout(**layout)
     return fig
+
+
+def legend_rows(names, width_px, font_px=12.5):
+    """Rows of a horizontal legend: entries (text, symbol and gap) wrapped at the plot width."""
+    rows, used = 1, 0.0
+    for name in names:
+        w = 0.6 * font_px * len(str(name)) + 46
+        if used and used + w > width_px:
+            rows, used = rows + 1, 0.0
+        used += w
+    return rows
+
+
+def sized_legend(fig, names, plot_px, width_px, theme):
+    """Legend in rows below the axis title; returns the figure height in pixels. Plotly's automatic margins make
+    room for the legend; the height estimated here is corrected in the browser for the real screen width."""
+    t = theme_of(theme)
+    legend_px = legend_rows(names, width_px) * LEGEND_ROW_PX + 6 if len(names) > 1 else 0
+    fig.update_layout(
+        showlegend=len(names) > 1,
+        meta={'fit': {'top': TOOLBAR_PX, 'plot': plot_px}},  # assets/fseval-figures.js refits to the real width
+        legend=dict(orientation='h', xanchor='center', x=0.5, yanchor='top', y=-AXIS_PX / plot_px,
+                    maxheight=10000,  # in pixels: never a scrolling legend (Plotly's default: half the figure)
+                    font=dict(color=t['text'], size=12.5), bgcolor='rgba(0,0,0,0)'),
+        margin=dict(l=64, r=20, t=TOOLBAR_PX, b=AXIS_PX))
+    return TOOLBAR_PX + plot_px + AXIS_PX + legend_px
+
+
+def graph_style(height_px):
+    return {'height': f'{int(height_px)}px'}
 
 
 def empty_figure(theme, message, height=None):
@@ -588,7 +667,8 @@ def publication_curves(series, x_vals, xlabel, ylabel, logy=False, xfmt=None, cu
 
 
 def publication_bars(methods, values, xlabel, custom=None, note=''):
-    """Horizontal bars, best on top, one column wide (3.3 in); the height grows with the number of methods.
+    """Horizontal bars, best on top, one column wide (3.3 in); the height grows with the number of methods, and
+    the width with long method names (up to the text width, 6.5 in) so the bars keep at least 2.1 in.
     Small values are shown scaled, with the power of ten in the axis label."""
     order = np.argsort(values)[::-1]
     methods = [methods[i] for i in order]
@@ -597,8 +677,12 @@ def publication_bars(methods, values, xlabel, custom=None, note=''):
     if e:
         xlabel = f"{xlabel} ($\\times 10^{{{e}}}$)"
     with matplotlib.rc_context(PUB_RC):
+        probe = plt.figure()
+        names_w = max(_text_width_in(probe, m) for m in methods)
+        plt.close(probe)
+        width = min(PUB_WIDTH, max(PUB_WIDTH_SMALL, names_w + 0.15 + 2.1))
         height = 0.55 + 0.17 * len(methods)
-        fig, ax = plt.subplots(figsize=(PUB_WIDTH_SMALL, height), layout='constrained')
+        fig, ax = plt.subplots(figsize=(width, height), layout='constrained')
         fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02)
         y = np.arange(len(methods))
         ax.barh(y, vals, color=[method_style(m, custom)['color'] for m in methods], height=0.64, zorder=2)
@@ -623,20 +707,43 @@ def publication_bars(methods, values, xlabel, custom=None, note=''):
 # =================================================================================================
 # Statistics and critical difference diagrams
 # =================================================================================================
+_MEANS_CACHE = {}
+
+
+def method_means(records, cols):
+    """{dataset: mean over the subset sizes (and repetitions)} of one result file, finite values only. Computed
+    per dataset exactly as the score table always has (same floating-point result), once per file and range."""
+    key = (id(records), tuple(cols))
+    hit = _MEANS_CACHE.get(key)
+    if hit is not None and hit[0] is records:
+        return hit[1]
+    df = pd.DataFrame(records)
+    means = {}
+    present = [c for c in cols if c in df.columns]
+    if 'Dataset' in df.columns and present:
+        values = df[present].apply(pd.to_numeric, errors='coerce')  # once per file
+        for ds, sub in values.groupby(df['Dataset'].astype(str).str.strip(), sort=False):
+            val = sub.mean(axis=1).mean()
+            if np.isfinite(val):
+                means[ds] = val
+    if len(_MEANS_CACHE) > 50000:
+        _MEANS_CACHE.clear()
+    _MEANS_CACHE[key] = (records, means)  # the records are kept, so their id cannot be reused while cached
+    return means
+
+
 def performance_matrix(full_data, keys, rng, excluded_ds):
-    """Datasets x methods matrix of the mean value over the range, for datasets every method has."""
+    """Datasets x methods matrix of the mean value over the range, on the datasets every method has (methods may
+    cover different datasets; the statistics need complete blocks)."""
     key_of = {k.split('|')[0]: k for k in keys}
     methods = sorted(key_of)
-    frames = {m: pd.DataFrame(full_data[key_of[m]]) for m in methods}
-    p_cols = PERCENTAGE_RANGES[rng]['cols']
-    rows, datasets = [], []
-    for ds in sorted(set(frames[methods[0]]['Dataset']) - set(excluded_ds)):
-        if any(frames[m][frames[m]['Dataset'] == ds].empty for m in methods):
-            continue
-        rows.append([frames[m][frames[m]['Dataset'] == ds][p_cols].apply(pd.to_numeric).mean(axis=1).mean()
-                     for m in methods])
-        datasets.append(ds)
-    return np.array(rows, dtype=float), methods, datasets
+    cols = PERCENTAGE_RANGES[rng]['cols']
+    excluded = {str(d).strip() for d in excluded_ds or []}
+    means = {m: method_means(full_data[key_of[m]], cols) for m in methods}
+    common = set.intersection(*(set(s) for s in means.values())) - excluded if methods else set()
+    datasets = sorted(common)
+    X = np.array([[means[m][d] for m in methods] for d in datasets], dtype=float).reshape(len(datasets), len(methods))
+    return X, methods, datasets
 
 
 def cd_analysis(X, methods, standard_test='nemenyi', alpha=CD_ALPHA):
@@ -668,7 +775,9 @@ def cd_analysis(X, methods, standard_test='nemenyi', alpha=CD_ALPHA):
 def cd_notes(res):
     """One line per diagram with the statistics behind it."""
     std, mrs, n, k, a = res['standard'], res['mars'], res['n_datasets'], res['n_methods'], res['alpha']
-    size = f"N = {n} datasets, k = {k} methods, \u03b1 = {a:g}"
+    total = res.get('n_total', n)
+    size = (f"N = {n} of {total} datasets (those every method has)" if total > n else f"N = {n} datasets") + \
+        f", k = {k} methods, \u03b1 = {a:g}"
     if std['test'] == 'nemenyi':
         note_std = f"Nemenyi CD = {std['cd']:.3f} · Friedman p = {std['p_friedman']:.2g} · {size}"
     elif std['gate']:
@@ -694,6 +803,23 @@ def _theme_cd(fig, theme):
             obj.set_color(lighten(color, 0.25))
 
 
+CD_MAX_WIDTH = 7.0  # inches
+
+
+def graph_ranks_fitted(scores, **kw):
+    """The engine's CD diagram at its default width, widened in 0.2 in steps when the labels do not fit. Label
+    widths depend on the installed fonts: without Times New Roman or a metric-compatible font (e.g. Liberation
+    Serif), matplotlib falls back to the wider DejaVu Serif."""
+    style = mars.STYLE
+    while True:
+        try:
+            return mars.UnifiedPlotter.graph_ranks(scores.values, scores.index, style=style, **kw)
+        except ValueError as err:
+            if 'too narrow' not in str(err) or style.width >= CD_MAX_WIDTH:
+                raise
+            style = dataclasses.replace(style, width=round(style.width + 0.2, 1))
+
+
 def render_cd(full_data, keys, metric, rng, excluded_ds, label, standard_test='nemenyi', fmt='png', dpi=300,
               theme=None, note=''):
     """Standard and MARS CD diagrams rendered to bytes (None without enough data), with their notes.
@@ -703,19 +829,23 @@ def render_cd(full_data, keys, metric, rng, excluded_ds, label, standard_test='n
     if not keys:
         return empty
     X, methods, _ = performance_matrix(full_data, keys, rng, excluded_ds)
-    if X.shape[0] < 3 or len(methods) < 2:
-        return dict(empty, notes=("Needs at least 3 datasets and 2 methods",) * 2)
+    n_total = len(datasets_of(full_data, keys, excluded_ds))
+    if len(methods) < 2:
+        return dict(empty, notes=("Needs at least 2 methods",) * 2)
+    if X.shape[0] < 3:
+        why = (f"Needs at least 3 datasets that every method has; {X.shape[0]} of {n_total} are shared. "
+               "Excluding methods with few results helps.") if n_total >= 3 else "Needs at least 3 datasets"
+        return dict(empty, notes=(why,) * 2)
     if metric in LOWER_IS_BETTER:
         X = -X
-    res = cd_analysis(X, methods, standard_test)
+    res = dict(cd_analysis(X, methods, standard_test), n_total=n_total)
     out = {'notes': cd_notes(res)}
     with matplotlib.rc_context():
         for which in ('standard', 'mars'):
             part = res[which]
             kw = dict(cd=part['cd']) if part.get('cd') is not None else dict(p_values=part['p_values'])
-            fig = mars.UnifiedPlotter.graph_ranks(part['scores'].values, part['scores'].index,
-                                                  title="Standard" if which == 'standard' else "MARS",
-                                                  name=label or metric, color_mode=CD_COLOR_MODE, **kw)
+            fig = graph_ranks_fitted(part['scores'], title="Standard" if which == 'standard' else "MARS",
+                                     name=label or metric, color_mode=CD_COLOR_MODE, **kw)
             if theme:
                 _theme_cd(fig, theme)
             buf = io.BytesIO()
@@ -751,19 +881,17 @@ def score_table(rows, columns):
 def table_rows(full_data, perf_keys, datasets, methods, p_cols, lower_better):
     means = {}
     for k in perf_keys:
-        df = pd.DataFrame(full_data[k])
-        df['Dataset'] = df['Dataset'].astype(str).str.strip()
-        for ds in datasets:
-            sub = df[df['Dataset'] == ds]
-            if not sub.empty:
-                val = sub[p_cols].apply(pd.to_numeric, errors='coerce').mean(axis=1).mean()
-                if not np.isnan(val):
-                    means[(k.split('|')[0], ds)] = val
+        for ds, val in method_means(full_data[k], p_cols).items():
+            means[(k.split('|')[0], ds)] = val
+    ranked = {}  # per dataset: its distinct values, best first
+    for (_, ds), v in means.items():
+        ranked.setdefault(ds, set()).add(v)
+    ranked = {ds: sorted(vs, reverse=not lower_better) for ds, vs in ranked.items()}
     rows = []
     for m in methods:
         row = {'Method': m}
         for ds in datasets:
-            vals = sorted({v for (mm, d), v in means.items() if d == ds}, reverse=not lower_better)
+            vals = ranked.get(ds, [])
             val = means.get((m, ds))
             if val is None:
                 row[ds] = "—"
@@ -861,10 +989,11 @@ def serve_layout():
             ]),
             html.Div(className='controls', children=[
                 html.Div(className='control-group', children=[
-                    control('Dataset', dcc.Dropdown(id='dataset-dropdown', clearable=False, placeholder='Dataset'), wide=True),
-                    control('Metric', dcc.Dropdown(id='metric-dropdown', value='CLSACC', clearable=False,
+                    control('Dataset', dcc.Dropdown(id='dataset-dropdown', clearable=False, placeholder='Dataset',
+                                                    maxHeight=380), wide=True),
+                    control('Metric', dcc.Dropdown(id='metric-dropdown', value='CLSACC', clearable=False, maxHeight=360,
                                                    options=[{'label': m, 'value': m} for m in BENCHMARK_METRICS])),
-                    control('Classifier', dcc.Dropdown(id='classifier-dropdown', value=DEFAULT_CLASSIFIER,
+                    control('Classifier', dcc.Dropdown(id='classifier-dropdown', value=DEFAULT_CLASSIFIER, maxHeight=360,
                                                        clearable=False, options=classifier_options(VIEW_DATA['all'])), wide=True),
                     control('Range', dcc.Dropdown(id='range-dropdown', value='10Percent', clearable=False,
                                                   options=[{'label': v['label'], 'value': k}
@@ -895,7 +1024,8 @@ def serve_layout():
             html.Div(id='exclude-summary', className='exclude-summary'),
             html.Div(className='grid', children=[
                 card('Performance curves', dcc.Loading(type='dot', color='#6366f1', children=dcc.Graph(
-                    id='line-plot', className='graph', style={'height': '560px'}, config=GRAPH_CONFIG)),
+                    id='line-plot', className='graph', style=graph_style(TOOLBAR_PX + LINE_PLOT_PX + AXIS_PX + 72),
+                    config=GRAPH_CONFIG)),
                     sub_id='line-sub', sub='',
                     actions=[download_button('PDF', 'btn-download-line')]),
                 card('Scores per dataset', [
@@ -927,11 +1057,11 @@ def serve_layout():
                 ]),
                 html.Div(className='grid-2', children=[
                     card('Stability', dcc.Loading(type='dot', color='#6366f1', children=dcc.Graph(
-                        id='stability-bar-plot', className='graph', style={'height': '460px'}, config=GRAPH_CONFIG)),
+                        id='stability-bar-plot', className='graph', style=graph_style(460), config=GRAPH_CONFIG)),
                         title_id='stability-title', sub='FSDEM stability of each performance curve on the selected dataset.',
                         actions=[download_button('PDF', 'btn-download-stability')]),
                     card('Runtime', dcc.Loading(type='dot', color='#6366f1', children=dcc.Graph(
-                        id='runtime-plot', className='graph', style={'height': '460px'}, config=GRAPH_CONFIG)),
+                        id='runtime-plot', className='graph', style=graph_style(460), config=GRAPH_CONFIG)),
                         sub='Runtime as the data grows; runs over the time limit are not shown.',
                         actions=[dcc.Dropdown(id='runtime-type-dropdown', value='features', clearable=False,
                                               searchable=False,
@@ -990,7 +1120,7 @@ def datasets_of(full_data, keys, excluded):
      Output('dataset-dropdown', 'options'), Output('dataset-dropdown', 'value'),
      Output('table-title', 'children'),
      Output('cd-standard', 'children'), Output('cd-mars', 'children'),
-     Output('cd-standard-note', 'children'), Output('cd-mars-note', 'children')],
+     Output('cd-standard-note', 'children'), Output('cd-mars-note', 'children'), Output('line-plot', 'style')],
     [Input('view-select', 'value'), Input('dataset-dropdown', 'value'), Input('metric-dropdown', 'value'),
      Input('range-dropdown', 'value'), Input('exclusion-store', 'data'), Input('custom-data-store', 'data'),
      Input('classifier-dropdown', 'value'), Input('standard-test-dropdown', 'value'), Input('theme-store', 'data')]
@@ -999,12 +1129,13 @@ def update_all_views(view, selected_ds, metric, rng, exclusion, custom, clf, sta
     exclusion = exclusion or {'datasets': [], 'methods': []}
     full_data, perf_keys, stability_keys = get_filtered_data(metric, rng, exclusion, custom or {}, clf, view)
     label = metric_label(metric, clf)
-    range_label = PERCENTAGE_RANGES[rng]['label']
+    range_label = PERCENTAGE_RANGES.get(rng, {}).get('label', rng)
     title = f"Scores per dataset · {label}"
     if not perf_keys and not stability_keys:
-        msg = f"No {label} results in this view."
+        msg = f"No {label} results for {range_label} in this view."
         none = empty_state("No results", f"{msg} Import FSEVAL result files or choose another view.")
-        return (empty_figure(theme, msg), '', none, [], [], None, title, none, none, '', '')
+        return (empty_figure(theme, msg), '', none, [], [], None, title, none, none, '', '',
+                graph_style(TOOLBAR_PX + LINE_PLOT_PX + AXIS_PX))
 
     datasets = datasets_of(full_data, perf_keys + stability_keys, exclusion.get('datasets'))
     active_ds = selected_ds if selected_ds in datasets else (datasets[0] if datasets else None)
@@ -1014,6 +1145,7 @@ def update_all_views(view, selected_ds, metric, rng, exclusion, custom, clf, sta
 
     line_fig = go.Figure()
     t = theme_of(theme)
+    shown = []
     for key in sorted(perf_keys, key=lambda k: methods.index(k.split('|')[0])):
         method = key.split('|')[0]
         df = pd.DataFrame(full_data[key])
@@ -1032,15 +1164,16 @@ def update_all_views(view, selected_ds, metric, rng, exclusion, custom, clf, sta
                                           hoverinfo='skip', showlegend=False, legendgroup=method))
         line_fig.add_trace(go.Scatter(
             x=x_labels, y=y, mode='lines+markers', name=method, legendgroup=method,
-            line=dict(color=color, width=2.4), marker=dict(symbol=st['marker'], size=7, color=color,
-                                                           line=dict(width=0)),
+            line=dict(color=color, width=2.4, dash=st['plotly_dash']),
+            marker=dict(symbol=st['marker'], size=7, color=color, line=dict(width=0)),
             hovertemplate=f'<b>{method}</b><br>%{{x}}: %{{y:.4f}}<extra></extra>'))
-    themed(line_fig, theme, xaxis_title='Selected features', yaxis_title=label, hovermode='closest',
-           legend=dict(orientation='h', yanchor='top', y=-0.16, xanchor='center', x=0.5,
-                       font=dict(color=t['text'], size=12.5), bgcolor='rgba(0,0,0,0)'),
-           margin=dict(l=64, r=20, t=12, b=40))
+        shown.append(method)
+    themed(line_fig, theme, xaxis_title='Selected features', yaxis_title=label, hovermode='closest')
+    line_height = sized_legend(line_fig, shown, LINE_PLOT_PX, FULL_WIDTH_PX, theme)
     line_fig.update_xaxes(showgrid=False)
     line_sub = f"{active_ds} · {label} · {range_label}"
+    if len(shown) < len(methods):
+        line_sub += f" · {len(shown)} of {len(methods)} methods have results on this dataset"
 
     rows = table_rows(full_data, perf_keys, datasets, methods, p_cols, metric in LOWER_IS_BETTER) if perf_keys else []
     columns = ['Method'] + datasets
@@ -1062,7 +1195,7 @@ def update_all_views(view, selected_ds, metric, rng, exclusion, custom, clf, sta
 
     return (line_fig, line_sub, score_table(rows, columns), rows, [{'label': d, 'value': d} for d in datasets],
             active_ds, title, cd_view(cd['standard'], cd['notes'][0]), cd_view(cd['mars'], cd['notes'][1]),
-            note(0, cd['standard']), note(1, cd['mars']))
+            note(0, cd['standard']), note(1, cd['mars']), graph_style(line_height))
 
 
 def stability_values(full_data, stability_keys, ds, custom=None):
@@ -1083,7 +1216,8 @@ def stability_values(full_data, stability_keys, ds, custom=None):
 
 
 @app.callback(
-    [Output('stability-bar-plot', 'figure'), Output('stability-title', 'children')],
+    [Output('stability-bar-plot', 'figure'), Output('stability-title', 'children'),
+     Output('stability-bar-plot', 'style')],
     [Input('view-select', 'value'), Input('dataset-dropdown', 'value'), Input('metric-dropdown', 'value'),
      Input('range-dropdown', 'value'), Input('exclusion-store', 'data'), Input('custom-data-store', 'data'),
      Input('classifier-dropdown', 'value'), Input('theme-store', 'data')]
@@ -1091,11 +1225,12 @@ def stability_values(full_data, stability_keys, ds, custom=None):
 def update_stability_view(view, active_ds, metric, rng, exclusion, custom, clf, theme):
     full_data, _, stability_keys = get_filtered_data(metric, rng, exclusion, custom or {}, clf, view)
     title = f"Stability · {metric_label(metric, clf)}"
+    empty_height = graph_style(TOOLBAR_PX + 8 * BAR_PX + 50)
     if not active_ds:
-        return empty_figure(theme, "No dataset selected"), title
+        return empty_figure(theme, "No dataset selected"), title, empty_height
     methods, values = stability_values(full_data, stability_keys, active_ds, custom)
     if not methods:
-        return empty_figure(theme, f"No stability results for {active_ds}"), title
+        return empty_figure(theme, f"No stability results for {active_ds}"), title, empty_height
     order = np.argsort(values)[::-1]
     methods, values = [methods[i] for i in order], [values[i] for i in order]
     colors = [screen_color(method_style(m, custom)['color'], theme) for m in methods]
@@ -1105,27 +1240,31 @@ def update_stability_view(view, active_ds, metric, rng, exclusion, custom, clf, 
                            hovertemplate='<b>%{y}</b><br>Stability: %{x:.4f}<extra></extra>'))
     lo, hi = min(0.0, min(values)), max(0.0, max(values))
     pad = 0.3 * ((hi - lo) or 1.0)  # room for the value labels on both sides
-    themed(fig, theme, xaxis_title='Stability', bargap=0.28, margin=dict(l=110, r=24, t=8, b=50))
+    plot_px = max(6, len(methods)) * BAR_PX                  # one row per method, so every name shows
+    themed(fig, theme, xaxis_title='Stability', bargap=0.28, margin=dict(l=8, r=24, t=TOOLBAR_PX, b=50))
     fig.update_xaxes(exponentformat='power', showexponent='all', range=[lo - pad if lo < 0 else lo, hi + pad])
-    fig.update_yaxes(autorange='reversed', showgrid=False, showline=False, ticks='')
-    return fig, title
+    fig.update_yaxes(autorange='reversed', showgrid=False, showline=False, ticks='', automargin=True,
+                     tickmode='array', tickvals=methods, ticktext=methods)
+    return fig, title, graph_style(TOOLBAR_PX + plot_px + 50)
 
 
 @app.callback(
-    Output('runtime-plot', 'figure'),
+    [Output('runtime-plot', 'figure'), Output('runtime-plot', 'style')],
     [Input('view-select', 'value'), Input('runtime-type-dropdown', 'value'), Input('exclusion-store', 'data'),
      Input('custom-data-store', 'data'), Input('theme-store', 'data')]
 )
 def update_runtime_view(view, rtype, exclusion, custom, theme):
     df = get_effective_runtime_data(rtype, exclusion, custom or {}, view)
     if df.empty:
-        return empty_figure(theme, "No runtime results in this view")
+        return empty_figure(theme, "No runtime results in this view"), graph_style(TOOLBAR_PX + RUNTIME_PLOT_PX + AXIS_PX)
     x_cols = [c for c in df.columns if c != 'Method']
-    try:
+    try:  # sizes in increasing order (imported tables may add sizes)
+        x_cols = sorted(x_cols, key=float)
         x_vals = np.array([int(float(c)) for c in x_cols])
     except ValueError:
         x_vals = np.arange(len(x_cols))
     fig = go.Figure()
+    shown = []
     for method in ordered_methods(df['Method'].dropna().astype(str)):
         row = df[df['Method'].astype(str) == method].iloc[0]
         y = row[x_cols].astype(float).values
@@ -1134,17 +1273,40 @@ def update_runtime_view(view, rtype, exclusion, custom, theme):
             continue
         st = method_style(method, custom)
         color = screen_color(st['color'], theme)
-        fig.add_trace(go.Scatter(x=x_vals[valid], y=y[valid], name=method, mode='lines+markers',
-                                 line=dict(color=color, width=2.2), marker=dict(symbol=st['marker'], size=7, color=color),
+        fig.add_trace(go.Scatter(x=x_vals[valid], y=y[valid], name=method, mode='lines+markers', legendgroup=method,
+                                 line=dict(color=color, width=2.2, dash=st['plotly_dash']),
+                                 marker=dict(symbol=st['marker'], size=7, color=color),
                                  hovertemplate=f'<b>{method}</b><br>%{{x:,}} {rtype}: %{{y:.3g}} s<extra></extra>'))
-    t = theme_of(theme)
+        shown.append(method)
+    if not shown:
+        return empty_figure(theme, "Every runtime run in this view hit the time limit"), \
+            graph_style(TOOLBAR_PX + RUNTIME_PLOT_PX + AXIS_PX)
     themed(fig, theme, yaxis_type='log', yaxis_exponentformat='power', xaxis_title=f'Number of {rtype}',
-           yaxis_title='Runtime (s)',
-           legend=dict(orientation='h', yanchor='top', y=-0.2, xanchor='center', x=0.5,
-                       font=dict(color=t['text'], size=12), bgcolor='rgba(0,0,0,0)'),
-           margin=dict(l=64, r=20, t=8, b=40))
+           yaxis_title='Runtime (s)')
+    height = sized_legend(fig, shown, RUNTIME_PLOT_PX, HALF_WIDTH_PX, theme)
     fig.update_xaxes(showgrid=False)
-    return fig
+    return fig, graph_style(height)
+
+
+@app.callback(
+    [Output('metric-dropdown', 'options'), Output('metric-dropdown', 'value'),
+     Output('range-dropdown', 'options'), Output('range-dropdown', 'value')],
+    [Input('view-select', 'value'), Input('custom-data-store', 'data'), Input('metric-dropdown', 'value')],
+    State('range-dropdown', 'value'))
+def update_metric_range(view, custom, metric, rng):
+    """Metrics and ranges follow the data of the view: missing built-in metrics and ranges are shown greyed out,
+    custom metrics are added, and a choice the view does not have moves to one it has."""
+    found = metric_ranges(view, custom or {})
+    metrics = metric_order(set(BENCHMARK_METRICS) | set(found))
+    if found and metric not in found:
+        metric = metric_order(found)[0]
+    metric_opts = [{'label': m, 'value': m, 'disabled': bool(found) and m not in found} for m in metrics]
+    ranges = found.get(metric, set())
+    if ranges and rng not in ranges:
+        rng = next(r for r in PERCENTAGE_RANGES if r in ranges)
+    range_opts = [{'label': v['label'], 'value': k, 'disabled': bool(ranges) and k not in ranges}
+                  for k, v in PERCENTAGE_RANGES.items()]
+    return metric_opts, metric, range_opts, rng
 
 
 @app.callback(
@@ -1201,8 +1363,8 @@ def download_line_plot(n, state, custom):
         series.append((key.split('|')[0], vals.mean().values, vals.std().values if len(sub) > 1 else None))
     if not series:
         raise PreventUpdate
-    pdf = publication_curves(series, x_vals, 'Selected features (%)', metric_label(metric, clf),
-                             xfmt=lambda v, _: f'{v:g}', custom=custom, note=exclusion_text(excl, view, custom))
+    pdf = publication_curves(series, x_vals, 'Selected features', metric_label(metric, clf),
+                             xfmt=lambda v, _: f'{v:g}%', custom=custom, note=exclusion_text(excl, view, custom))
     return dcc.send_bytes(pdf, filename=f"curves_{ds}_{metric_key(metric, clf).replace('@', '_')}_{rng}.pdf")
 
 
@@ -1265,7 +1427,8 @@ def download_runtime_plot(n, state, custom):
     if df.empty:
         raise PreventUpdate
     x_cols = [c for c in df.columns if c != 'Method']
-    try:
+    try:  # sizes in increasing order (imported tables may add sizes), as on screen
+        x_cols = sorted(x_cols, key=float)
         x_vals = np.array([int(float(c)) for c in x_cols], dtype=float)
     except ValueError:
         x_vals = np.arange(len(x_cols), dtype=float)

@@ -1,6 +1,17 @@
+import os
+import sys
+
 import numpy as np
 import pandas as pd
 import pytest
+
+# The tests run with --import-mode=importlib, which imports test modules without putting this folder on sys.path.
+# On Windows and macOS, timer() starts each timed call in a new process (spawn) that gets its method by
+# importing the method's module by name (e.g. test_timer); spawned processes inherit sys.path, so with this
+# folder on it they find the test modules as the parent does (on Linux, fork needs no import at all).
+TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if TESTS_DIR not in sys.path:
+    sys.path.insert(0, TESTS_DIR)
 
 
 def make_data(n=60, d=20, k=3, seed=0):

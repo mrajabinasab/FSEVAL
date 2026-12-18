@@ -262,12 +262,16 @@ DOCUMENTATION = """
       <ul>
         <li><strong>Dataset</strong>: the dataset of the performance curves and the stability chart.</li>
         <li><strong>Metric</strong>: CLSACC (clustering accuracy), NMI (normalized mutual information), ACC
-        (classification accuracy), AUC (area under the ROC curve) or MAP (mean angular preservation, model-agnostic).</li>
+        (classification accuracy), AUC (area under the ROC curve) or MAP (mean angular preservation, model-agnostic),
+        followed by any custom metric of the results (<code>run(..., custom_metrics={name: f})</code>; the name
+        must not contain an underscore; taken as higher-is-better). Metrics without results in the view are greyed
+        out, and a choice the view does not have moves to one it has.</li>
         <li><strong>Classifier</strong>: the classifier of ACC and AUC: the mean of the five classifiers, Random
         Forest (default), SVM, KNN, XGBoost, Decision Tree, or a custom classifier of imported results. The mean is
         taken per dataset before ranking, so the diagrams still compare methods over the datasets. It is active for
         ACC and AUC only.</li>
-        <li><strong>Range</strong>: 0.5% to 10% of the features in steps of 0.5%, or 5% to 100% in steps of 5%.</li>
+        <li><strong>Range</strong>: 0.5% to 10% of the features in steps of 0.5%, or 5% to 100% in steps of 5%;
+        a range without results for the metric is greyed out.</li>
         <li><strong>Import results</strong>: adds your FSEVAL result and runtime files for your session only.
         <strong>Import into</strong> sets the group of the imported methods: both groups (default), unsupervised or
         supervised. Importing a method again with another choice moves it.</li>
@@ -281,7 +285,7 @@ DOCUMENTATION = """
       <div class="feature-grid">
         <div class="feature"><strong>Performance curves</strong><span>The metric as a function of the share of selected features. If a file contains every repetition of a method, a band shows one standard deviation.</span></div>
         <div class="feature"><strong>Scores per dataset</strong><span>The mean of each curve over the range, which reflects the area under it; the best score of each dataset is bold and the second underlined.</span></div>
-        <div class="feature"><strong>Critical difference diagrams</strong><span>Rankings over all datasets, computed on demand with the MARS engine (see below).</span></div>
+        <div class="feature"><strong>Critical difference diagrams</strong><span>Rankings over all datasets, computed on demand with the MARS engine (see below). When methods cover different datasets, the rankings use the datasets every method has, and the note under each diagram says how many.</span></div>
         <div class="feature"><strong>Stability</strong><span>The FSDEM stability of each performance curve on the selected dataset.</span></div>
         <div class="feature"><strong>Runtime</strong><span>Runtime as a function of the number of features or instances, on a logarithmic scale; runs over the time limit are not shown.</span></div>
       </div>
@@ -342,10 +346,6 @@ DOWNLOADS = """
         <div class="download-item">
           <div><strong>Result files</strong><span>All CSV result files of the benchmark (.zip)</span></div>
           <a class="btn btn-primary btn-sm" href="/files/results.zip" download>Download</a>
-        </div>
-        <div class="download-item">
-          <div><strong>FSEVAL logo</strong><span>Logo, mark and app icon in SVG and PNG, for light and dark backgrounds (.zip)</span></div>
-          <a class="btn btn-primary btn-sm" href="/assets/logo/fseval-logo.zip" download>Download</a>
         </div>
       </div>
       <p style="margin-top:18px">The datasets come from the
@@ -446,7 +446,7 @@ PAGES = {
     'about': ('About FSEVAL', 'About', 'A reproducible benchmark and dashboard for feature selection methods, developed at the University of Southern Denmark.', ABOUT),
     'benchmarking': ('Benchmarking with FSEVAL', 'Library', 'Evaluate feature selection methods reproducibly, with the built-in methods of the benchmark or your own, and load the results into the dashboard.', BENCHMARKING),
     'documentation': ('Dashboard documentation', 'Guide', 'Views, controls, panels, statistics and file formats of the dashboard.', DOCUMENTATION),
-    'downloads': ('Downloads', 'Resources', 'The datasets and result files of the benchmark, and the FSEVAL logo.', DOWNLOADS),
+    'downloads': ('Downloads', 'Resources', 'The datasets and result files of the benchmark.', DOWNLOADS),
     'references': ('References', 'Literature', 'The methods, metrics, statistics and datasets used in the benchmark.', REFERENCES),
     'citation': ('Cite FSEVAL', 'Citation', 'BibTeX entries for FSEVAL and the MARS statistics.', CITATION),
 }
