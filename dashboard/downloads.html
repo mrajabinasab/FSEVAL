@@ -1,49 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Downloads | Resources</title>
-    <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); max-width: 600px; width: 90%; text-align: center; }
-        h1 { color: #1e293b; margin-bottom: 30px; }
-        .download-item { display: flex; align-items: center; justify-content: space-between; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 15px; transition: transform 0.2s; }
-        .download-item:hover { transform: translateY(-2px); border-color: #4361ee; }
-        .info { text-align: left; }
-        .info strong { display: block; color: #1e293b; }
-        .info span { font-size: 0.85rem; color: #64748b; }
-        .btn-dl { background: #4361ee; color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.9rem; }
-        .source-note { margin-top: 25px; font-size: 0.9rem; color: #64748b; }
-        .source-note a { color: #4361ee; text-decoration: none; }
-        .back-link { display: inline-block; margin-top: 30px; color: #64748b; text-decoration: none; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){try{var t=localStorage.getItem('fseval-theme');if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+  <title>Downloads · FSEVAL</title>
+  <link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/fseval.css">
 </head>
 <body>
-    <div class="card">
-        <h1>Download Resources</h1>
-        
-		<div class="download-item">
-			<div class="info">
-				<strong>Benchmark Datasets</strong>
-				<span>23 benchmark datasets (.zip)</span>
-			</div>
-			<a href="/files/datasets.zip" class="btn-dl" download>Download</a>
-		</div>
-
-		<div class="download-item">
-			<div class="info">
-				<strong>Raw Result Files</strong>
-				<span>All CSV performance data (.zip)</span>
-			</div>
-			<a href="/files/results.zip" class="btn-dl" download>Download</a>
-		</div>
-
-        <p class="source-note">
-            Datasets are curated from the <a href="https://jundongl.github.io/scikit-feature/datasets.html" target="_blank">scikit-feature repository</a> and formatted for compatibility with this framework.
-        </p>
-
-        <a href="/" class="back-link">← Back to Dashboard</a>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img class="brand-mark theme-light-only" src="/assets/logo/fseval-mark.svg" alt="FSEVAL">
+      <img class="brand-mark theme-dark-only" src="/assets/logo/fseval-mark-white.svg" alt="FSEVAL">
+      <div><div class="brand-name">FSEVAL</div><div class="brand-sub">University of Southern Denmark</div></div>
+    </a>
+    <nav class="nav">
+      <a href="/">Dashboard</a>
+      <a href="/about.html">About</a>
+      <a href="/benchmarking.html">Benchmarking</a>
+      <a href="/documentation.html">Documentation</a>
+      <a href="/downloads.html" class="active">Downloads</a>
+      <a href="/references.html">References</a>
+      <a href="/citation.html">Cite</a>
+      <button id="theme-toggle" class="icon-btn" title="Switch light or dark theme">
+        <span class="icon icon-moon theme-light-only"></span><span class="icon icon-sun theme-dark-only"></span>
+      </button>
+    </nav>
+  </header>
+  <main class="page">
+    <div class="page-head">
+      <div class="eyebrow">Resources</div>
+      <h1>Downloads</h1>
+      <p>The datasets and result files of the benchmark, and the FSEVAL logo.</p>
     </div>
+    <div class="prose">
+
+      <div class="download-list">
+        <div class="download-item">
+          <div><strong>Benchmark datasets</strong><span>The 23 benchmark datasets (.zip)</span></div>
+          <a class="btn btn-primary btn-sm" href="/files/datasets.zip" download>Download</a>
+        </div>
+        <div class="download-item">
+          <div><strong>Result files</strong><span>All CSV result files of the benchmark (.zip)</span></div>
+          <a class="btn btn-primary btn-sm" href="/files/results.zip" download>Download</a>
+        </div>
+        <div class="download-item">
+          <div><strong>FSEVAL logo</strong><span>Logo, mark and app icon in SVG and PNG, for light and dark backgrounds (.zip)</span></div>
+          <a class="btn btn-primary btn-sm" href="/assets/logo/fseval-logo.zip" download>Download</a>
+        </div>
+      </div>
+      <p style="margin-top:18px">The datasets come from the
+      <a href="https://jundongl.github.io/scikit-feature/datasets.html" target="_blank">scikit-feature repository</a>
+      and are formatted for FSEVAL.</p>
+
+    </div>
+  </main>
+  <footer class="footer">
+    <span>FSEVAL · University of Southern Denmark · <a href="https://pypi.org/project/sdufseval/" target="_blank">pip install sdufseval</a></span>
+    <span><a href="https://github.com/mrajabinasab/FSEVAL" target="_blank">GitHub</a> · <a href="/citation.html">Cite FSEVAL</a></span>
+  </footer>
+  <script src="/assets/static-site.js"></script>
 </body>
 </html>

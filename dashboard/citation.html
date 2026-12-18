@@ -1,28 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cite Us | Feature Selection Evaluation Framework</title>
-    <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .cite-card { background: white; padding: 50px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 700px; width: 90%; }
-        h1 { font-size: 2rem; color: #1a1a1a; margin-bottom: 20px; text-align: center; }
-        p { color: #555; text-align: center; font-size: 1.1rem; margin-bottom: 30px; }
-        .bibtex-container { position: relative; background: #2d3436; color: #dfe6e9; padding: 20px; border-radius: 6px; font-family: 'Courier New', Courier, monospace; font-size: 0.9rem; overflow-x: auto; }
-        .copy-hint { display: block; text-align: center; margin-top: 10px; font-size: 0.8rem; color: #888; }
-        .btn-home { display: block; width: fit-content; margin: 40px auto 0; padding: 10px 25px; background-color: #4361ee; color: white; text-decoration: none; border-radius: 4px; font-weight: bold; }
-        .btn-home:hover { background-color: #3046bc; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){try{var t=localStorage.getItem('fseval-theme');if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+  <title>Cite FSEVAL · FSEVAL</title>
+  <link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/fseval.css">
 </head>
 <body>
-    <div class="cite-card">
-        <h1>Cite Our Work</h1>
-        <p>If you find the evaluation framework useful for your research, we kindly ask you to cite our paper in your publications. This helps us continue supporting the project.</p>
-        
-        <div class="bibtex-container">
-<pre>
-@article{DBLP:journals/corr/abs-2604-18227,
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img class="brand-mark theme-light-only" src="/assets/logo/fseval-mark.svg" alt="FSEVAL">
+      <img class="brand-mark theme-dark-only" src="/assets/logo/fseval-mark-white.svg" alt="FSEVAL">
+      <div><div class="brand-name">FSEVAL</div><div class="brand-sub">University of Southern Denmark</div></div>
+    </a>
+    <nav class="nav">
+      <a href="/">Dashboard</a>
+      <a href="/about.html">About</a>
+      <a href="/benchmarking.html">Benchmarking</a>
+      <a href="/documentation.html">Documentation</a>
+      <a href="/downloads.html">Downloads</a>
+      <a href="/references.html">References</a>
+      <a href="/citation.html" class="active">Cite</a>
+      <button id="theme-toggle" class="icon-btn" title="Switch light or dark theme">
+        <span class="icon icon-moon theme-light-only"></span><span class="icon icon-sun theme-dark-only"></span>
+      </button>
+    </nav>
+  </header>
+  <main class="page">
+    <div class="page-head">
+      <div class="eyebrow">Citation</div>
+      <h1>Cite FSEVAL</h1>
+      <p>BibTeX entries for FSEVAL and the MARS statistics.</p>
+    </div>
+    <div class="prose">
+
+      <h2>FSEVAL</h2>
+      <p>If FSEVAL or this dashboard is useful for your research, please cite:</p>
+      <pre><code>@article{DBLP:journals/corr/abs-2604-18227,
   author       = {Muhammad Rajabinasab and
                   Arthur Zimek},
   title        = {{FSEVAL:} Feature Selection Evaluation Toolbox and Dashboard},
@@ -33,12 +51,27 @@
   doi          = {10.48550/ARXIV.2604.18227},
   eprinttype   = {arXiv},
   eprint       = {2604.18227}
-}
-</pre>
-        </div>
-        <span class="copy-hint">Copy and paste the BibTeX code above into your LaTeX manager.</span>
+}</code></pre>
+      <h2>MARS</h2>
+      <p>If you use the MARS critical difference diagrams, please also cite:</p>
+      <pre><code>@misc{rajabinasab2026mars,
+  title         = {{MARS:} Magnitude-Aware Rank Statistics},
+  author        = {Muhammad Rajabinasab and Afsaneh M. Nejad and Arthur Zimek},
+  year          = {2026},
+  eprint        = {2605.23563},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2605.23563}
+}</code></pre>
+      <p>The methods and metrics of the benchmark are listed with their references on the
+      <a href="/references.html">references page</a>.</p>
 
-        <a href="/" class="btn-home">Return to Dashboard</a>
     </div>
+  </main>
+  <footer class="footer">
+    <span>FSEVAL · University of Southern Denmark · <a href="https://pypi.org/project/sdufseval/" target="_blank">pip install sdufseval</a></span>
+    <span><a href="https://github.com/mrajabinasab/FSEVAL" target="_blank">GitHub</a> · <a href="/citation.html">Cite FSEVAL</a></span>
+  </footer>
+  <script src="/assets/static-site.js"></script>
 </body>
 </html>

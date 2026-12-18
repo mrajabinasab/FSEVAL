@@ -1,0 +1,8 @@
+# Algorithms of sdufseval.algs that need packages beyond the core requirements (versions tested)
+scikit-fuzzy==0.5.0      # SCFS (fuzzy c-means initialization)
+skrebate==0.8.4          # ReliefF
+mrmr_selection==0.2.8    # mRMR
+stg==0.1.2               # STG
+lassonet==0.0.22         # LassoNet
+pyHSICLasso==1.4.2       # HSIC Lasso
+torch==2.15.0            # STG, LassoNet (a CUDA build uses the GPU)

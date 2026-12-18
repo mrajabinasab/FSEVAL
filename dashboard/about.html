@@ -1,40 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About | Feature Selection Evaluation Framework</title>
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; background-color: #fdfdfd; }
-        .container { max-width: 900px; margin: 50px auto; padding: 40px; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
-        h1 { color: #1a1a1a; border-bottom: 3px solid #4361ee; padding-bottom: 10px; }
-        h2 { color: #2a9d8f; margin-top: 30px; }
-        p { margin-bottom: 20px; font-size: 1.1rem; }
-        .highlight-box { background-color: #f0f7ff; border-left: 5px solid #4361ee; padding: 20px; margin: 30px 0; border-radius: 4px; }
-        .email { font-weight: bold; color: #4361ee; text-decoration: none; }
-        .back-link { display: inline-block; margin-top: 40px; color: #666; text-decoration: none; font-weight: 600; }
-        .back-link:hover { color: #4361ee; }
-		
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){try{var t=localStorage.getItem('fseval-theme');if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+  <title>About FSEVAL · FSEVAL</title>
+  <link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/fseval.css">
 </head>
 <body>
-    <div class="container">
-        <h1>About Us</h1>
-        <p>The <strong>Feature Selection Evaluation Framework</strong> is a standardized benchmarking framework designed to provide rigorous, transparent, and reproducible evaluations of feature selection algorithms across diverse datasets.</p>
-        
-        <p>Our tool centralizes performance metrics such as Accuracy, AUC, Clustering Accuracy, and NMI, allowing researchers to visualize how different methods scale as the percentage of selected features increases.</p>
-
-        <div class="highlight-box">
-            <h2>Contribute to the Benchmark</h2>
-            <p>We believe in open science. If you have developed a new feature selection method, we invite you to include it in our global leaderboard.</p>
-            <p>To participate, please use our benchmark code to evaluate your method and send your <strong>.csv results</strong> along with your <strong>source code files</strong> to:</p>
-            <p style="text-align: center; font-size: 1.3rem;">
-                <a href="mailto:fseval@imada.sdu.dk" class="email">fseval@imada.sdu.dk</a>
-            </p>
-            <p>After a brief validation process by our team at SDU, your results will be added to the official dashboard for the community to see, alongside with your scientific paper on the references page.</p>
-		</div>
-
-        <a href="/" class="back-link">← Back to Dashboard</a>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img class="brand-mark theme-light-only" src="/assets/logo/fseval-mark.svg" alt="FSEVAL">
+      <img class="brand-mark theme-dark-only" src="/assets/logo/fseval-mark-white.svg" alt="FSEVAL">
+      <div><div class="brand-name">FSEVAL</div><div class="brand-sub">University of Southern Denmark</div></div>
+    </a>
+    <nav class="nav">
+      <a href="/">Dashboard</a>
+      <a href="/about.html" class="active">About</a>
+      <a href="/benchmarking.html">Benchmarking</a>
+      <a href="/documentation.html">Documentation</a>
+      <a href="/downloads.html">Downloads</a>
+      <a href="/references.html">References</a>
+      <a href="/citation.html">Cite</a>
+      <button id="theme-toggle" class="icon-btn" title="Switch light or dark theme">
+        <span class="icon icon-moon theme-light-only"></span><span class="icon icon-sun theme-dark-only"></span>
+      </button>
+    </nav>
+  </header>
+  <main class="page">
+    <div class="page-head">
+      <div class="eyebrow">About</div>
+      <h1>About FSEVAL</h1>
+      <p>A reproducible benchmark and dashboard for feature selection methods, developed at the University of Southern Denmark.</p>
     </div>
+    <div class="prose">
+
+      <h2>What it is</h2>
+      <p>FSEVAL is an open framework for evaluating feature selection methods reproducibly. The Python library
+      (<code>sdufseval</code>) ranks features with any method, evaluates the selected subsets with supervised,
+      unsupervised and model-agnostic metrics across many subset sizes, and measures the stability of the
+      resulting performance curves and the runtime of each method. This dashboard presents the benchmark results
+      and lets you compare your own results with them.</p>
+      <div class="feature-grid">
+        <div class="feature"><strong>Three views</strong><span>Unsupervised and supervised methods separately, or all methods together.</span></div>
+        <div class="feature"><strong>Statistics on demand</strong><span>Critical difference diagrams with Nemenyi, Wilcoxon-Holm and MARS, recomputed for every selection, imported results included.</span></div>
+        <div class="feature"><strong>Publication ready</strong><span>Every figure exports to a print-size PDF, and the score table to LaTeX.</span></div>
+      </div>
+      <h2>Contribute to the benchmark</h2>
+      <p>If you have developed a feature selection method, you are welcome to add it to the benchmark. Evaluate it
+      with FSEVAL as described on the <a href="/benchmarking.html">benchmarking page</a> and send the
+      <strong>result files (.csv)</strong> together with the <strong>source code</strong> of your method to:</p>
+      <p class="contact"><a href="mailto:fseval@imada.sdu.dk">fseval@imada.sdu.dk</a></p>
+      <p>After a short validation at SDU, your results are added to the dashboard and your paper to the
+      <a href="/references.html">references</a>.</p>
+
+    </div>
+  </main>
+  <footer class="footer">
+    <span>FSEVAL · University of Southern Denmark · <a href="https://pypi.org/project/sdufseval/" target="_blank">pip install sdufseval</a></span>
+    <span><a href="https://github.com/mrajabinasab/FSEVAL" target="_blank">GitHub</a> · <a href="/citation.html">Cite FSEVAL</a></span>
+  </footer>
+  <script src="/assets/static-site.js"></script>
 </body>
 </html>

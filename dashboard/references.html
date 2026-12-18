@@ -1,118 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>References | Feature Selection Framework</title>
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; background-color: #f8f9fc; }
-        .container { max-width: 1000px; margin: 50px auto; padding: 40px; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
-        h1 { color: #1e293b; border-bottom: 3px solid #4361ee; padding-bottom: 10px; margin-bottom: 30px; }
-        h2 { font-size: 1.25rem; color: #4361ee; margin-top: 30px; border-left: 4px solid #4361ee; padding-left: 15px; }
-        .ref-list { list-style: none; padding: 0; }
-        .ref-item { padding: 18px; border-bottom: 1px solid #edf2f7; transition: background 0.2s; }
-        .ref-item:hover { background-color: #f1f5f9; border-radius: 6px; }
-        .ref-title { font-weight: 600; color: #1e293b; display: block; margin-bottom: 4px; }
-        .ref-meta { font-size: 0.95rem; color: #64748b; display: block; margin-bottom: 8px; }
-        .tag { display: inline-block; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; text-transform: uppercase; margin-right: 8px; font-weight: bold; }
-        .doi-link { font-size: 0.85rem; color: #4361ee; text-decoration: none; font-family: monospace; }
-        .doi-link:hover { text-decoration: underline; }
-        .back-link { display: inline-block; margin-top: 40px; color: #64748b; text-decoration: none; font-weight: 600; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){try{var t=localStorage.getItem('fseval-theme');if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+  <title>References · FSEVAL</title>
+  <link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/fseval.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Scientific References</h1>
-        
-        <div class="ref-section">
-            <h2>Metrics & Datasets</h2>
-            <ul class="ref-list">
-                <li class="ref-item">
-                    <span class="tag">Metric</span>
-                    <span class="ref-title">FSDEM: Feature Selection Dynamic Evaluation Metric</span>
-                    <span class="ref-meta">M. Rajabinasab, A. D. Lautrup, T. Hyrup, A. Zimek. <i>SISAP</i>, 2024.</span>
-                    <a href="https://doi.org/10.1007/978-3-031-73132-7_19" class="doi-link" target="_blank">doi:10.1007/978-3-031-73132-7_19</a>
-                </li>
-                <li class="ref-item">
-                    <span class="tag">Resources</span>
-                    <span class="ref-title">Scikit-feature: An Open Source Feature Selection Repository in Python</span>
-                    <span class="ref-meta">J. Li, K. Cheng, S. Wang, et al. <i>Journal of Machine Learning Research</i>, 2017.</span>
-                    <a href="https://jundongl.github.io/scikit-feature/datasets.html" class="doi-link" target="_blank">Visit Repository</a>
-                </li>
-			<li class="ref-item">
-                    <span class="tag">MARS</span>
-                    <span class="ref-title">MARS: Magnitude-Aware Rank Statistics</span>
-                    <span class="ref-meta">M. Rajabinasab, A. M. Nejad, A. Zimek. <i>arXiv preprint arXiv:2605.23563</i>, 2026.</span>
-                    <a href="https://arxiv.org/abs/2605.23563" class="doi-link" target="_blank">link:arxiv/2605.23563</a>
-                </li>
-			<li class="ref-item">
-                    <span class="tag">Metric</span>
-                    <span class="ref-title">Metrics for Inter-Dataset Similarity with Example Applications in Synthetic Data and Feature Selection Evaluation</span>
-                    <span class="ref-meta">M. Rajabinasab, A. D. Lautrup, A. Zimek. <i>SIAM International Conference on Data Mining (SDM)</i>, 2025.</span>
-                    <a href="https://doi.org/10.1137/1.9781611978520.57" class="doi-link" target="_blank">doi:10.1137/1.9781611978520.57</a>
-                </li>
-                <li class="ref-item">
-                    <span class="tag">Evaluation</span>
-                    <span class="ref-title">Statistical Comparisons of Classifiers over Multiple Data Sets</span>
-                    <span class="ref-meta">J. Demsar. <i>Journal of Machine Learning Research</i>, 2006.</span>
-                    <a href="https://www.jmlr.org/papers/volume7/demsar06a/demsar06a.pdf" class="doi-link" target="_blank">Visit Publication</a>
-                </li>
-            </ul>
-
-            <h2>Unsupervised Feature Selection Methods</h2>
-            <ul class="ref-list">
-                <li class="ref-item">
-                    <span class="tag">Random</span>
-                    <span class="ref-title">Worse than Random: The Importance of a Baseline for Unsupervised Feature Selection</span>
-                    <span class="ref-meta">M. Rajabinasab, O. Chelly, M.E. Houle, A. Zimek <i>Arxiv Preprint</i>, 2026.</span>
-                    <a href="https://arxiv.org/abs/2605.22973" class="doi-link" target="_blank">link:https://arxiv.org/abs/2605.22973</a>
-                </li>
-                <li class="ref-item">
-                    <span class="tag">Laplacian Score</span>
-                    <span class="ref-title">Laplacian Score for Feature Selection</span>
-                    <span class="ref-meta">X. He, D. Cai, P. Niyogi. <i>NIPS</i>, 2005.</span>
-                    <a href="https://proceedings.neurips.cc/paper/2005/hash/b5b03f06271f8917685d140bc66896c-Abstract.html" class="doi-link" target="_blank">link:neurips/2005/b5b03f06</a>
-                </li>
-                <li class="ref-item">
-                    <span class="tag">Correlation</span>
-                    <span class="ref-title">Feature Selection for Machine Learning: Comparing a Correlation-Based Filter Approach to the Wrapper</span>
-                    <span class="ref-meta">M. A. Hall, L. A. Smith. <i>FLAIRS Conference</i>, 1999.</span>
-                    <a href="https://aaai.org/Library/FLAIRS/1999/flairs99-044.php" class="doi-link" target="_blank">link:flairs/99/044</a>
-                </li>
-                <li class="ref-item">
-                    <span class="tag">MCFS</span>
-                    <span class="ref-title">Multi-Cluster Feature Selection for Unsupervised Learning</span>
-                    <span class="ref-meta">D. Cai, C. Zhang, X. He. <i>NeurIPS</i>, 2010.</span>
-                    <a href="https://doi.org/10.5555/2997189.2997227" class="doi-link" target="_blank">doi:10.5555/2997189.2997227</a>
-                </li>
-                <li class="ref-item">
-                    <span class="tag">SCFS</span>
-                    <span class="ref-title">Unsupervised feature selection based on adaptive similarity learning and subspace clustering</span>
-                    <span class="ref-meta">M. G. Parsa, H. Zare, M. Ghatee. <i>Eng. Appl. Artif. Intell.</i>, 2020.</span>
-                    <a href="https://doi.org/10.1016/j.engappai.2020.103855" class="doi-link" target="_blank">doi:10.1016/j.engappai.2020.103855</a>
-                </li>
-                <li class="ref-item">
-                    <span class="tag">SOGFS</span>
-                    <span class="ref-title">Structured Optimal Graph Feature Selection</span>
-                    <span class="ref-meta">F. Wu, et al. <i>AAAI Conference on Artificial Intelligence</i>, 2021.</span>
-                    <a href="https://doi.org/10.1609/aaai.v35i11.17242" class="doi-link" target="_blank">doi:10.1609/aaai.v35i11.17242</a>
-                </li>
-                <li class="ref-item">
-                    <span class="tag">LLSRFS</span>
-                    <span class="ref-title">Unsupervised feature selection by learning exponential weights</span>
-                    <span class="ref-meta">C. Wang, J. Wang, Z. Gu, et al. <i>Pattern Recognition</i>, 2024.</span>
-                    <a href="https://doi.org/10.1016/j.patcog.2023.110183" class="doi-link" target="_blank">doi:10.1016/j.patcog.2023.110183</a>
-                </li>
-                <li class="ref-item">
-                    <span class="tag">VCDFS</span>
-                    <span class="ref-title">Unsupervised feature selection based on variance-covariance subspace distance</span>
-                    <span class="ref-meta">S. Karami, F. Saberi-Movahed, et al. <i>Neural Networks</i>, 2023.</span>
-                    <a href="https://doi.org/10.1016/j.neunet.2023.06.018" class="doi-link" target="_blank">doi:10.1016/j.neunet.2023.06.018</a>
-                </li>
-            </ul>
-        </div>
-
-        <a href="/" class="back-link">â† Back to Dashboard</a>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img class="brand-mark theme-light-only" src="/assets/logo/fseval-mark.svg" alt="FSEVAL">
+      <img class="brand-mark theme-dark-only" src="/assets/logo/fseval-mark-white.svg" alt="FSEVAL">
+      <div><div class="brand-name">FSEVAL</div><div class="brand-sub">University of Southern Denmark</div></div>
+    </a>
+    <nav class="nav">
+      <a href="/">Dashboard</a>
+      <a href="/about.html">About</a>
+      <a href="/benchmarking.html">Benchmarking</a>
+      <a href="/documentation.html">Documentation</a>
+      <a href="/downloads.html">Downloads</a>
+      <a href="/references.html" class="active">References</a>
+      <a href="/citation.html">Cite</a>
+      <button id="theme-toggle" class="icon-btn" title="Switch light or dark theme">
+        <span class="icon icon-moon theme-light-only"></span><span class="icon icon-sun theme-dark-only"></span>
+      </button>
+    </nav>
+  </header>
+  <main class="page">
+    <div class="page-head">
+      <div class="eyebrow">Literature</div>
+      <h1>References</h1>
+      <p>The methods, metrics, statistics and datasets used in the benchmark.</p>
     </div>
+    <div class="prose">
+      <div class="ref-section"><h2>FSEVAL and evaluation</h2>
+      <ul class="ref-list">
+        <li class="ref"><span class="pill">FSEVAL</span><div><div class="ref-title">FSEVAL: Feature Selection Evaluation Toolbox and Dashboard</div><div class="ref-meta">M. Rajabinasab, A. Zimek. <i>CoRR</i> abs/2604.18227, 2026.</div><a class="ref-link" href="https://doi.org/10.48550/arXiv.2604.18227" target="_blank">doi:10.48550/arXiv.2604.18227</a></div></li>
+        <li class="ref"><span class="pill">Stability</span><div><div class="ref-title">FSDEM: Feature Selection Dynamic Evaluation Metric</div><div class="ref-meta">M. Rajabinasab, A. D. Lautrup, T. Hyrup, A. Zimek. <i>SISAP</i>, 2024.</div><a class="ref-link" href="https://doi.org/10.1007/978-3-031-73132-7_19" target="_blank">doi:10.1007/978-3-031-73132-7_19</a></div></li>
+        <li class="ref"><span class="pill">MAP</span><div><div class="ref-title">Mean Angular Preservation for Unsupervised and Model-Agnostic Evaluation of Feature Selection</div><div class="ref-meta">M. Rajabinasab, A. Zimek. <i>Research Square</i> preprint (extended version), 2026.</div><a class="ref-link" href="https://doi.org/10.21203/rs.3.rs-12060986/v1" target="_blank">doi:10.21203/rs.3.rs-12060986/v1</a> <span class="ref-sep">&middot;</span> <a class="ref-link" href="https://github.com/mrajabinasab/MAP" target="_blank">github.com/mrajabinasab/MAP</a></div></li>
+        <li class="ref"><span class="pill">AAD</span><div><div class="ref-title">Metrics for Inter-Dataset Similarity with Example Applications in Synthetic Data and Feature Selection Evaluation</div><div class="ref-meta">M. Rajabinasab, A. D. Lautrup, A. Zimek. <i>SDM</i>, 2025. Introduces the angular metric (AAD) that MAP revises.</div><a class="ref-link" href="https://doi.org/10.1137/1.9781611978520.57" target="_blank">doi:10.1137/1.9781611978520.57</a> <span class="ref-sep">&middot;</span> <a class="ref-link" href="https://doi.org/10.48550/arXiv.2501.09591" target="_blank">arXiv:2501.09591 (extended version)</a></div></li>
+        <li class="ref"><span class="pill">MARS</span><div><div class="ref-title">MARS: Magnitude-Aware Rank Statistics</div><div class="ref-meta">M. Rajabinasab, A. M. Nejad, A. Zimek. <i>arXiv</i> 2605.23563, 2026.</div><a class="ref-link" href="https://arxiv.org/abs/2605.23563" target="_blank">arxiv.org/abs/2605.23563</a></div></li>
+        <li class="ref"><span class="pill">Statistics</span><div><div class="ref-title">Statistical Comparisons of Classifiers over Multiple Data Sets</div><div class="ref-meta">J. Dem&scaron;ar. <i>Journal of Machine Learning Research</i> 7:1&ndash;30, 2006.</div><a class="ref-link" href="https://www.jmlr.org/papers/volume7/demsar06a/demsar06a.pdf" target="_blank">www.jmlr.org/papers/volume7/demsar06a/demsar06a.pdf</a></div></li>
+        <li class="ref"><span class="pill">Datasets</span><div><div class="ref-title">Feature Selection: A Data Perspective</div><div class="ref-meta">J. Li, K. Cheng, S. Wang, F. Morstatter, R. P. Trevino, J. Tang, H. Liu. <i>ACM Computing Surveys</i> 50(6):94, 2017. Source of the scikit-feature datasets.</div><a class="ref-link" href="https://doi.org/10.1145/3136625" target="_blank">doi:10.1145/3136625</a></div></li>
+      </ul></div>
+      <div class="ref-section"><h2>Unsupervised methods</h2>
+      <ul class="ref-list">
+        <li class="ref"><span class="pill">Random</span><div><div class="ref-title">Worse than Random: The Importance of a Baseline for Unsupervised Feature Selection</div><div class="ref-meta">M. Rajabinasab, M. E. Houle, O. Chelly, A. Zimek. <i>arXiv</i> 2605.22973 (extended version), 2026.</div><a class="ref-link" href="https://arxiv.org/abs/2605.22973" target="_blank">arxiv.org/abs/2605.22973</a></div></li>
+        <li class="ref"><span class="pill">Laplacian</span><div><div class="ref-title">Laplacian Score for Feature Selection</div><div class="ref-meta">X. He, D. Cai, P. Niyogi. <i>NIPS</i>, 2005, 507&ndash;514.</div><a class="ref-link" href="https://proceedings.neurips.cc/paper_files/paper/2005/file/b5b03f06271f8917685d14cea7c6c50a-Paper.pdf" target="_blank">proceedings.neurips.cc (NIPS 2005, 507–514)</a></div></li>
+        <li class="ref"><span class="pill">Correlation</span><div><div class="ref-title">Feature Selection for Machine Learning: Comparing a Correlation-Based Filter Approach to the Wrapper</div><div class="ref-meta">M. A. Hall, L. A. Smith. <i>FLAIRS</i>, 1999.</div><a class="ref-link" href="https://aaai.org/?p=76785" target="_blank">aaai.org (FLAIRS 1999)</a></div></li>
+        <li class="ref"><span class="pill">VCSDFS</span><div><div class="ref-title">Unsupervised feature selection based on variance-covariance subspace distance</div><div class="ref-meta">S. Karami, F. Saberi-Movahed, P. Tiwari, P. Marttinen, S. Vahdati. <i>Neural Networks</i> 166:188&ndash;203, 2023.</div><a class="ref-link" href="https://doi.org/10.1016/j.neunet.2023.06.018" target="_blank">doi:10.1016/j.neunet.2023.06.018</a></div></li>
+        <li class="ref"><span class="pill">LIDFS</span><div><div class="ref-title">Unsupervised Feature Selection Using Local Intrinsic Dimensionality</div><div class="ref-meta">O. Chelly, M. E. Houle, K. Kawarabayashi, M. Rajabinasab, A. Zimek. <i>arXiv</i> 2610.40736 (extended version), 2026.</div><a class="ref-link" href="https://doi.org/10.48550/arXiv.2610.40736" target="_blank">doi:10.48550/arXiv.2610.40736</a> <span class="ref-sep">&middot;</span> <a class="ref-link" href="https://github.com/mrajabinasab/LIDFS" target="_blank">github.com/mrajabinasab/LIDFS</a></div></li>
+        <li class="ref"><span class="pill">MCFS</span><div><div class="ref-title">Unsupervised feature selection for multi-cluster data</div><div class="ref-meta">D. Cai, C. Zhang, X. He. <i>KDD</i>, 2010, 333&ndash;342.</div><a class="ref-link" href="https://doi.org/10.1145/1835804.1835848" target="_blank">doi:10.1145/1835804.1835848</a></div></li>
+        <li class="ref"><span class="pill">SCFS</span><div><div class="ref-title">Unsupervised feature selection based on adaptive similarity learning and subspace clustering</div><div class="ref-meta">M. G. Parsa, H. Zare, M. Ghatee. <i>Engineering Applications of Artificial Intelligence</i> 95:103855, 2020.</div><a class="ref-link" href="https://doi.org/10.1016/j.engappai.2020.103855" target="_blank">doi:10.1016/j.engappai.2020.103855</a></div></li>
+        <li class="ref"><span class="pill">SOGFS</span><div><div class="ref-title">Unsupervised Feature Selection with Structured Graph Optimization</div><div class="ref-meta">F. Nie, W. Zhu, X. Li. <i>AAAI</i>, 2016, 1302&ndash;1308.</div><a class="ref-link" href="https://doi.org/10.1609/aaai.v30i1.10168" target="_blank">doi:10.1609/aaai.v30i1.10168</a></div></li>
+        <li class="ref"><span class="pill">LLSRFS</span><div><div class="ref-title">Unsupervised feature selection by learning exponential weights</div><div class="ref-meta">C. Wang, J. Wang, Z. Gu, J.-M. Wei, J. Liu. <i>Pattern Recognition</i> 148:110183, 2024.</div><a class="ref-link" href="https://doi.org/10.1016/j.patcog.2023.110183" target="_blank">doi:10.1016/j.patcog.2023.110183</a></div></li>
+        <li class="ref"><span class="pill">BLUFS</span><div><div class="ref-title">Bi-level unsupervised feature selection with ℓ<sub>2,0</sub>-norm</div><div class="ref-meta">J. Liu, X. Ju, X. Xiu, W. Liu. <i>Pattern Recognition</i> 181, 114687, 2027.</div><a class="ref-link" href="https://doi.org/10.1016/j.patcog.2026.114687" target="_blank">doi:10.1016/j.patcog.2026.114687</a></div></li>
+      </ul></div>
+      <div class="ref-section"><h2>Supervised methods</h2>
+      <ul class="ref-list">
+        <li class="ref"><span class="pill">Fisher</span><div><div class="ref-title">Generalized Fisher Score for Feature Selection</div><div class="ref-meta">Q. Gu, Z. Li, J. Han. <i>UAI</i>, 2011.</div><a class="ref-link" href="https://arxiv.org/abs/1202.3725" target="_blank">arxiv.org/abs/1202.3725</a></div></li>
+        <li class="ref"><span class="pill">MutualInfo</span><div><div class="ref-title">Estimating mutual information</div><div class="ref-meta">A. Kraskov, H. St&ouml;gbauer, P. Grassberger. <i>Physical Review E</i> 69:066138, 2004.</div><a class="ref-link" href="https://doi.org/10.1103/PhysRevE.69.066138" target="_blank">doi:10.1103/PhysRevE.69.066138</a></div></li>
+        <li class="ref"><span class="pill">MutualInfo</span><div><div class="ref-title">Mutual Information between Discrete and Continuous Data Sets</div><div class="ref-meta">B. C. Ross. <i>PLoS ONE</i> 9(2):e87357, 2014.</div><a class="ref-link" href="https://doi.org/10.1371/journal.pone.0087357" target="_blank">doi:10.1371/journal.pone.0087357</a></div></li>
+        <li class="ref"><span class="pill">RandomForest</span><div><div class="ref-title">Random Forests</div><div class="ref-meta">L. Breiman. <i>Machine Learning</i> 45:5&ndash;32, 2001.</div><a class="ref-link" href="https://doi.org/10.1023/A:1010933404324" target="_blank">doi:10.1023/A:1010933404324</a></div></li>
+        <li class="ref"><span class="pill">ReliefF</span><div><div class="ref-title">Estimating attributes: Analysis and extensions of RELIEF</div><div class="ref-meta">I. Kononenko. <i>ECML</i>, 1994, 171&ndash;182.</div><a class="ref-link" href="https://doi.org/10.1007/3-540-57868-4_57" target="_blank">doi:10.1007/3-540-57868-4_57</a></div></li>
+        <li class="ref"><span class="pill">ReliefF</span><div><div class="ref-title">Benchmarking relief-based feature selection methods for bioinformatics data mining</div><div class="ref-meta">R. J. Urbanowicz, R. S. Olson, P. Schmitt, M. Meeker, J. H. Moore. <i>Journal of Biomedical Informatics</i> 85:168&ndash;188, 2018. The skrebate implementation.</div><a class="ref-link" href="https://doi.org/10.1016/j.jbi.2018.07.015" target="_blank">doi:10.1016/j.jbi.2018.07.015</a></div></li>
+        <li class="ref"><span class="pill">mRMR</span><div><div class="ref-title">Feature selection based on mutual information criteria of max-dependency, max-relevance, and min-redundancy</div><div class="ref-meta">H. Peng, F. Long, C. Ding. <i>IEEE TPAMI</i> 27(8):1226&ndash;1238, 2005.</div><a class="ref-link" href="https://doi.org/10.1109/TPAMI.2005.159" target="_blank">doi:10.1109/TPAMI.2005.159</a></div></li>
+        <li class="ref"><span class="pill">STG</span><div><div class="ref-title">Feature Selection using Stochastic Gates</div><div class="ref-meta">Y. Yamada, O. Lindenbaum, S. Negahban, Y. Kluger. <i>ICML</i>, PMLR 119:10648&ndash;10659, 2020.</div><a class="ref-link" href="https://proceedings.mlr.press/v119/yamada20a.html" target="_blank">proceedings.mlr.press/v119/yamada20a.html</a></div></li>
+        <li class="ref"><span class="pill">LassoNet</span><div><div class="ref-title">LassoNet: A Neural Network with Feature Sparsity</div><div class="ref-meta">I. Lemhadri, F. Ruan, L. Abraham, R. Tibshirani. <i>Journal of Machine Learning Research</i> 22(127):1&ndash;29, 2021.</div><a class="ref-link" href="https://www.jmlr.org/papers/v22/20-848.html" target="_blank">www.jmlr.org/papers/v22/20-848.html</a></div></li>
+        <li class="ref"><span class="pill">HSICLasso</span><div><div class="ref-title">High-Dimensional Feature Selection by Feature-Wise Kernelized Lasso</div><div class="ref-meta">M. Yamada, W. Jitkrittum, L. Sigal, E. P. Xing, M. Sugiyama. <i>Neural Computation</i> 26(1):185&ndash;207, 2014.</div><a class="ref-link" href="https://doi.org/10.1162/NECO_a_00537" target="_blank">doi:10.1162/NECO_a_00537</a></div></li>
+        <li class="ref"><span class="pill">HSICLasso</span><div><div class="ref-title">Block HSIC Lasso: model-free biomarker detection for ultra-high dimensional data</div><div class="ref-meta">H. Climente-Gonz&aacute;lez, C.-A. Azencott, S. Kaski, M. Yamada. <i>Bioinformatics</i> 35(14):i427&ndash;i435, 2019.</div><a class="ref-link" href="https://doi.org/10.1093/bioinformatics/btz333" target="_blank">doi:10.1093/bioinformatics/btz333</a></div></li>
+        <li class="ref"><span class="pill">GiniDC</span><div><div class="ref-title">A new Gini correlation between quantitative and qualitative variables</div><div class="ref-meta">X. Dang, D. Nguyen, Y. Chen, J. Zhang. <i>Scandinavian Journal of Statistics</i> 48(4):1314&ndash;1343, 2021.</div><a class="ref-link" href="https://doi.org/10.1111/sjos.12490" target="_blank">doi:10.1111/sjos.12490</a></div></li>
+        <li class="ref"><span class="pill">GiniDC</span><div><div class="ref-title">Grouped feature screening for ultrahigh-dimensional classification via Gini distance correlation</div><div class="ref-meta">Y. Sang, X. Dang. <i>Journal of Multivariate Analysis</i> 204:105360, 2024.</div><a class="ref-link" href="https://doi.org/10.1016/j.jmva.2024.105360" target="_blank">doi:10.1016/j.jmva.2024.105360</a></div></li>
+        <li class="ref"><span class="pill">KFilter</span><div><div class="ref-title">The fused Kolmogorov filter: A nonparametric model-free screening method</div><div class="ref-meta">Q. Mai, H. Zou. <i>Annals of Statistics</i> 43(4):1471&ndash;1497, 2015.</div><a class="ref-link" href="https://doi.org/10.1214/14-AOS1303" target="_blank">doi:10.1214/14-AOS1303</a></div></li>
+        <li class="ref"><span class="pill">KFilter</span><div><div class="ref-title">The Kolmogorov filter for variable screening in high-dimensional binary classification</div><div class="ref-meta">Q. Mai, H. Zou. <i>Biometrika</i> 100(1):229&ndash;234, 2013.</div><a class="ref-link" href="https://doi.org/10.1093/biomet/ass062" target="_blank">doi:10.1093/biomet/ass062</a></div></li>
+      </ul></div>
+    </div>
+  </main>
+  <footer class="footer">
+    <span>FSEVAL · University of Southern Denmark · <a href="https://pypi.org/project/sdufseval/" target="_blank">pip install sdufseval</a></span>
+    <span><a href="https://github.com/mrajabinasab/FSEVAL" target="_blank">GitHub</a> · <a href="/citation.html">Cite FSEVAL</a></span>
+  </footer>
+  <script src="/assets/static-site.js"></script>
 </body>
 </html>

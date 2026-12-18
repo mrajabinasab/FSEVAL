@@ -1,3 +1,4 @@
+import os
 import numpy as np
 import warnings
 from sklearn.tree import DecisionTreeClassifier
@@ -10,11 +11,47 @@ from sklearn.model_selection import cross_validate, StratifiedKFold
 from sklearn.metrics.cluster import normalized_mutual_info_score, contingency_matrix
 from sklearn.base import clone
 from xgboost import XGBClassifier
-from joblib import Parallel, delayed
+from joblib import Parallel, delayed, parallel_config
 from scipy.optimize import linear_sum_assignment
 from sklearn.cluster import KMeans
 
 warnings.filterwarnings("ignore", category=FutureWarning, module="sklearn.linear_model._logistic")
+
+
+# ---------------------------------------------------------------------------
+# Warnings: written to a file instead of the console
+# ---------------------------------------------------------------------------
+
+_WARN = {"path": None, "context": "", "seen": set()}
+
+
+def _write_warning(message, category, filename, lineno, file=None, line=None):
+    if _WARN["path"] is None:
+        return
+    text = " ".join(str(message).split())
+    if len(text) > 400:  # long messages (e.g. tracebacks): keep the start and the conclusion
+        text = f"{text[:200]} ... {text[-200:]}"
+    where = filename.replace(os.sep, "/")
+    where = where.split("site-packages/")[-1] if "site-packages/" in where else os.path.basename(where)
+    record = (category.__name__, f"{where}:{lineno}", text, _WARN["context"])
+    if record in _WARN["seen"]:
+        return
+    _WARN["seen"].add(record)
+    try:
+        with open(_WARN["path"], "a", encoding="utf-8") as fh:
+            fh.write("\t".join(record) + "\n")
+    except OSError:
+        pass
+
+
+def route_warnings(path, context=""):
+    """Write the warnings of this process to `path`, one line per distinct warning and
+    context, instead of printing them; path=None discards them."""
+    if _WARN["path"] != path:
+        _WARN["seen"].clear()
+    _WARN["path"], _WARN["context"] = path, context
+    warnings.showwarning = _write_warning
+    warnings.simplefilter("always")
 
 
 # ---------------------------------------------------------------------------
@@ -39,8 +76,10 @@ def clustering_accuracy(labels_true, labels_pred):
     return cm[rows, cols].sum() / cm.sum()
 
 
-def _unsupervised_subset_job(subset_name, data, labels_encoded, k, avg_steps, base_seed):
+def _unsupervised_subset_job(subset_name, data, labels_encoded, k, avg_steps, base_seed, warn=None):
     """One job = one subset, all seeds. Coarser grain → better CPU utilisation."""
+    if warn:
+        route_warnings(*warn)
     clsacc_list, nmi_list = [], []
     for seed in range(avg_steps):
         kmeans = KMeans(
@@ -55,17 +94,24 @@ def _unsupervised_subset_job(subset_name, data, labels_encoded, k, avg_steps, ba
     return subset_name, float(np.mean(clsacc_list)), float(np.mean(nmi_list))
 
 
-def unsupervised_eval_batch(X_subsets, y, avg_steps=10, n_jobs=-1, random_state=42):
+def _one_thread_workers():
+    """loky worker processes with one thread each for BLAS and OpenMP: the parallelism is across
+    jobs, and n_jobs processes never use more than n_jobs CPUs. Results do not depend on it."""
+    return parallel_config(backend="loky", inner_max_num_threads=1)
+
+
+def unsupervised_eval_batch(X_subsets, y, avg_steps=10, n_jobs=-1, random_state=42, warn=None):
     k = len(np.unique(y))
     y_clean = y.to_numpy().ravel() if hasattr(y, "to_numpy") else y.ravel()
     labels_encoded = LabelEncoder().fit_transform(y_clean)
 
-    results = Parallel(n_jobs=n_jobs, backend="loky")(
-        delayed(_unsupervised_subset_job)(
-            subset_name, X, labels_encoded, k, avg_steps, random_state
+    with _one_thread_workers():
+        results = Parallel(n_jobs=n_jobs)(
+            delayed(_unsupervised_subset_job)(
+                subset_name, X, labels_encoded, k, avg_steps, random_state, warn
+            )
+            for subset_name, X in X_subsets.items()
         )
-        for subset_name, X in X_subsets.items()
-    )
 
     output = {}
     for subset_name, clsacc, nmi in results:
@@ -89,9 +135,11 @@ def _get_default_classifiers():
 
 
 def _supervised_subset_clf_job(
-    subset_name, clf_name, X, y_encoded, classifier, cv, avg_steps, base_seed, scoring_metrics
+    subset_name, clf_name, X, y_encoded, classifier, cv, avg_steps, base_seed, scoring_metrics, warn=None
 ):
     """One job = one (subset, classifier), all seeds. Coarser grain → better CPU utilisation."""
+    if warn:
+        route_warnings(*warn)
     acc_list, auc_list = [], []
     for seed in range(avg_steps):
         skf = StratifiedKFold(n_splits=cv, shuffle=True, random_state=base_seed + seed)
@@ -107,7 +155,7 @@ def _supervised_subset_clf_job(
 
 
 def supervised_eval_batch(
-    X_subsets, y, classifier=None, cv=5, avg_steps=10, n_jobs=-1, random_state=42
+    X_subsets, y, classifier=None, cv=5, avg_steps=10, n_jobs=-1, random_state=42, warn=None
 ):
     y_clean = y.to_numpy().ravel() if hasattr(y, "to_numpy") else y.ravel()
     y_encoded = LabelEncoder().fit_transform(y_clean)
@@ -127,21 +175,23 @@ def supervised_eval_batch(
             for name, clf in classifiers.items()
         }
 
-    results = Parallel(n_jobs=n_jobs, backend="loky")(
-        delayed(_supervised_subset_clf_job)(
-            subset_name,
-            clf_name,
-            X,
-            y_encoded,
-            clf,
-            cv,
-            avg_steps,
-            random_state,
-            scoring_metrics,
+    with _one_thread_workers():
+        results = Parallel(n_jobs=n_jobs)(
+            delayed(_supervised_subset_clf_job)(
+                subset_name,
+                clf_name,
+                X,
+                y_encoded,
+                clf,
+                cv,
+                avg_steps,
+                random_state,
+                scoring_metrics,
+                warn,
+            )
+            for subset_name, X in X_subsets.items()
+            for clf_name, clf in classifiers.items()
         )
-        for subset_name, X in X_subsets.items()
-        for clf_name, clf in classifiers.items()
-    )
 
     output = {
         subset_name: {clf_name: {"acc": 0.0, "auc": 0.0} for clf_name in classifiers}

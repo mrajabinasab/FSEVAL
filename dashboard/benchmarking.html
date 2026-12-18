@@ -1,278 +1,189 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Benchmarking | FSEVAL</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            margin: 0;
-            background-color: #f8f9fc;
-        }
-
-        .container {
-            max-width: 960px;
-            margin: 50px auto;
-            padding: 40px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-        }
-
-        h1 {
-            color: #1e293b;
-            border-bottom: 3px solid #4361ee;
-            padding-bottom: 12px;
-            margin-bottom: 30px;
-        }
-
-        h2 {
-            color: #1e293b;
-            margin-top: 40px;
-            margin-bottom: 18px;
-        }
-
-        h3 {
-            color: #2d3748;
-            font-size: 1.28rem;
-            margin-top: 2.2em;
-            margin-bottom: 0.9em;
-            border-left: 4px solid #6366f1;
-            padding-left: 12px;
-        }
-
-        p, li {
-            font-size: 1.05rem;
-            color: #475569;
-        }
-
-        p {
-            margin-bottom: 18px;
-        }
-
-        li {
-            margin-bottom: 8px;
-        }
-
-        code {
-            background: #f1f5f9;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: monospace;
-            color: #e11d48;
-        }
-
-        .code-header {
-            background: #2d3436;
-            color: #dfe6e9;
-            padding: 10px 20px;
-            border-radius: 8px 8px 0 0;
-            font-family: monospace;
-            font-size: 0.9rem;
-            border-bottom: 1px solid #444;
-        }
-
-        .code-block {
-            background: #1e1e1e;
-            color: #d4d4d4;
-            padding: 22px;
-            border-radius: 0 0 8px 8px;
-            overflow-x: auto;
-            font-family: 'Consolas', 'Courier New', monospace;
-            line-height: 1.55;
-            margin-bottom: 28px;
-            white-space: pre;
-            font-size: 0.96rem;
-        }
-
-        .keyword { color: #569cd6; }
-        .string { color: #ce9178; }
-        .comment { color: #6a9955; }
-        .func { color: #dcdcaa; }
-        .number { color: #b5cea8; }
-        .bool { color: #569cd6; }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 10px 0 28px 0;
-            font-size: 0.98rem;
-        }
-
-        th, td {
-            text-align: left;
-            padding: 10px 12px;
-            border-bottom: 1px solid #e2e8f0;
-            color: #475569;
-            vertical-align: top;
-        }
-
-        th {
-            background: #f1f5f9;
-            color: #1e293b;
-            font-weight: 600;
-        }
-
-        td code {
-            white-space: nowrap;
-        }
-
-        .btn-github {
-            display: inline-block;
-            background: #24292e;
-            color: white;
-            padding: 12px 24px;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: 600;
-            margin-top: 12px;
-            transition: background 0.2s;
-        }
-
-        .btn-github:hover { background: #000; }
-
-        .back-link {
-            display: inline-block;
-            margin-top: 50px;
-            color: #64748b;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .back-link:hover { color: #4361ee; }
-
-        .note {
-            background: #f0f9ff;
-            border-left: 4px solid #3b82f6;
-            padding: 14px 18px;
-            margin: 20px 0;
-            border-radius: 6px;
-        }
-
-        .note p, .note li { margin-bottom: 6px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){try{var t=localStorage.getItem('fseval-theme');if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+  <title>Benchmarking with FSEVAL · FSEVAL</title>
+  <link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/fseval.css">
 </head>
-
 <body>
-    <div class="container">
-        <h1>Benchmarking with FSEVAL</h1>
-
-        <p>The <code>FSEVAL</code> library allows you to reproducibly benchmark feature selection methods on high-dimensional datasets, analyze their runtime scalability, and compute the stability of their performance curves. The results it produces can be loaded directly into this dashboard.</p>
-
-        <h2>Installation</h2>
-
-        <p>Install the package directly from PyPI. The dashboard reads the result files of version 1.3.0 or later.</p>
-
-        <div class="code-header">Install via pip</div>
-        <div class="code-block"><span class="keyword">pip install</span> -U sdufseval</div>
-
-        <h2>Full Benchmark, Stability, and Runtime Example</h2>
-
-        <p>This script executes a complete evaluation pipeline:</p>
-
-        <ul>
-            <li>Performance evaluation using supervised, unsupervised, model-agnostic, and custom metrics</li>
-            <li>Custom local neighborhood consistency evaluation using Shared Nearest Neighbors</li>
-            <li>Stability analysis of every performance curve</li>
-            <li>Runtime scalability experiments</li>
-        </ul>
-
-        <div class="code-header">benchmark.py</div>
-        <div class="code-block"><span class="keyword">from</span> sdufseval <span class="keyword">import</span> FSEVAL
-<span class="keyword">import</span> numpy <span class="keyword">as</span> np
-<span class="keyword">from</span> sklearn.neighbors <span class="keyword">import</span> NearestNeighbors
-
-
-<span class="keyword">def</span> <span class="func">snn_consistency_k5</span>(X_orig, X_sub, y):
-    <span class="comment">"""
-    Calculates the average proportion of shared nearest neighbors (k=5)
-    between the original space and the feature-selected subspace.
-    """</span>
-    k = <span class="func">min</span>(<span class="number">5</span>, X_orig.shape[<span class="number">0</span>] - <span class="number">1</span>)
-
-    <span class="keyword">def</span> <span class="func">get_nn_indices</span>(data, n_neighbors):
-        nbrs = NearestNeighbors(n_neighbors=n_neighbors + <span class="number">1</span>).fit(data)
-        _, indices = nbrs.kneighbors(data)
-        <span class="keyword">return</span> indices[:, <span class="number">1</span>:]
-
-    nn_orig = get_nn_indices(X_orig, k)
-    nn_sub = get_nn_indices(X_sub, k)
-
-    intersections = [
-        <span class="func">len</span>(np.intersect1d(nn_orig[i], nn_sub[i]))
-        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="func">range</span>(<span class="func">len</span>(nn_orig))
-    ]
-
-    <span class="keyword">return</span> np.mean(intersections) / k
-
-
-<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:  <span class="comment"># required, FSEVAL runs in parallel processes</span>
-
-    DATASETS_TO_RUN = [<span class="string">'colon'</span>, <span class="string">'leukemia'</span>, <span class="string">'prostate_GE'</span>]
-
-    evaluator = FSEVAL(
-        output_dir=<span class="string">"benchmark_results"</span>,
-        data_dir=<span class="string">"datasets"</span>,
-        avg_steps=<span class="number">5</span>,
-        random_state=<span class="number">0</span>,
-        n_jobs=-<span class="number">1</span>,
-        eval_type=[<span class="string">"supervised"</span>, <span class="string">"unsupervised"</span>, <span class="string">"model_agnostic"</span>, <span class="string">"custom"</span>],
-        custom_metrics={<span class="string">"SNN_K5"</span>: snn_consistency_k5},
-        save_classifier_results=<span class="bool">True</span>,  <span class="comment"># per-classifier ACC/AUC, used by the dashboard</span>
-    )
-
-    methods_list = [
-        {
-            <span class="string">'name'</span>: <span class="string">'Random'</span>,
-            <span class="string">'type'</span>: <span class="string">'unsupervised'</span>,
-            <span class="string">'stochastic'</span>: <span class="bool">True</span>,
-            <span class="string">'func'</span>: evaluator.random_baseline
-        },
-        {
-            <span class="string">'name'</span>: <span class="string">'Variance_Baseline'</span>,
-            <span class="string">'type'</span>: <span class="string">'unsupervised'</span>,
-            <span class="string">'stochastic'</span>: <span class="bool">False</span>,
-            <span class="string">'func'</span>: <span class="keyword">lambda</span> X: np.var(X, axis=<span class="number">0</span>)
-        }
-    ]
-
-    <span class="func">print</span>(<span class="string">"&gt;&gt;&gt; Starting Integrated Evaluation (Global &amp; Local metrics)..."</span>)
-    evaluator.run(DATASETS_TO_RUN, methods_list)
-
-    <span class="func">print</span>(<span class="string">"\n&gt;&gt;&gt; Starting Scalability Analysis..."</span>)
-    evaluator.timer(
-        methods=methods_list,
-        vary_param=<span class="string">'both'</span>,
-        time_limit=<span class="number">3600</span>
-    )</div>
-
-        <div class="note">
-            <p><strong>Resumable runs:</strong> running the script again skips every (dataset, method) pair that is already complete, so an interrupted benchmark can simply be restarted. Pairs whose settings changed are recomputed automatically; use <code>evaluator.run(..., force=True)</code> to recompute everything.</p>
-            <p><strong>Your own methods:</strong> each method is a dictionary with a <code>name</code>, a <code>type</code> (<code>"unsupervised"</code> receives <code>X</code>, <code>"supervised"</code> receives <code>X, y</code>), a <code>func</code> that returns one score per feature (higher means more important), and optionally <code>stochastic</code> and <code>params</code>.</p>
-        </div>
-
-        <h2>Output</h2>
-
-        <p>All result files are written to <code>benchmark_results/</code>. Each file has one row per dataset and one column per feature subset size. The last part of every name records the settings the values depend on, for example <code>SI5_CV5_RS0</code> (5 classifier runs, 5-fold cross-validation, random state 0) or <code>USI10_RS0</code> (10 clustering runs).</p>
-
-        <table>
-            <tr><th>File</th><th>Content</th></tr>
-            <tr><td><code>{Method}_{Metric}_{Range}_{Settings}.csv</code></td><td>CLSACC, NMI and AAD per subset size, and ACC/AUC averaged over the classifiers.</td></tr>
-            <tr><td><code>{Method}_{Classifier}_{Metric}_{Range}_{Settings}.csv</code></td><td>ACC and AUC of each classifier (with <code>save_classifier_results=True</code>).</td></tr>
-            <tr><td><code>{Method}_{Metric}_Stability_{Range}_{Settings}.csv</code></td><td>Stability of each performance curve.</td></tr>
-            <tr><td><code>time_analysis_features.csv</code>, <code>time_analysis_instances.csv</code></td><td>Runtimes from the scalability analysis.</td></tr>
-        </table>
-
-        <p>To explore your results, upload these files to the dashboard with the <strong>Import</strong> button, or place them in the <code>resources/</code> folder when running the dashboard locally. The dashboard shows ACC and AUC per classifier, so run FSEVAL with <code>save_classifier_results=True</code>. Custom metrics such as <code>SNN_K5</code> are saved as well, but the dashboard displays only CLSACC, NMI, ACC, AUC, and AAD.</p>
-
-        <a href="https://github.com/mrajabinasab/FSEVAL" class="btn-github" target="_blank">View FSEVAL on GitHub</a>
-
-        <br><br>
-
-        <a href="/" class="back-link">← Back to Dashboard</a>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img class="brand-mark theme-light-only" src="/assets/logo/fseval-mark.svg" alt="FSEVAL">
+      <img class="brand-mark theme-dark-only" src="/assets/logo/fseval-mark-white.svg" alt="FSEVAL">
+      <div><div class="brand-name">FSEVAL</div><div class="brand-sub">University of Southern Denmark</div></div>
+    </a>
+    <nav class="nav">
+      <a href="/">Dashboard</a>
+      <a href="/about.html">About</a>
+      <a href="/benchmarking.html" class="active">Benchmarking</a>
+      <a href="/documentation.html">Documentation</a>
+      <a href="/downloads.html">Downloads</a>
+      <a href="/references.html">References</a>
+      <a href="/citation.html">Cite</a>
+      <button id="theme-toggle" class="icon-btn" title="Switch light or dark theme">
+        <span class="icon icon-moon theme-light-only"></span><span class="icon icon-sun theme-dark-only"></span>
+      </button>
+    </nav>
+  </header>
+  <main class="page">
+    <div class="page-head">
+      <div class="eyebrow">Library</div>
+      <h1>Benchmarking with FSEVAL</h1>
+      <p>Evaluate feature selection methods reproducibly, with the built-in methods of the benchmark or your own, and load the results into the dashboard.</p>
     </div>
+    <div class="prose">
+
+      <h2>Installation</h2>
+      <pre><code>pip install -U sdufseval
+pip install -U &quot;sdufseval[algs]&quot;   # optional packages of some built-in methods</code></pre>
+      <p>The dashboard reads the result files of FSEVAL 1.3.0 and later.</p>
+
+      <h2>Benchmark the built-in methods</h2>
+      <p><code>sdufseval.algs</code> contains every method of the benchmark, configured as in the benchmark.
+      <code>UNSUPERVISED_METHODS</code>, <code>SUPERVISED_METHODS</code> and <code>ALL_METHODS</code> can be
+      passed to <code>run()</code> directly.</p>
+      <div class="code-title">benchmark.py</div>
+<pre><code>from sdufseval import FSEVAL, UNSUPERVISED_METHODS, SUPERVISED_METHODS
+
+if __name__ == &quot;__main__&quot;:  # required: FSEVAL runs in parallel processes
+    evaluator = FSEVAL(
+        output_dir=&quot;results&quot;,
+        data_dir=&quot;datasets&quot;,
+        eval_type=[&quot;supervised&quot;, &quot;unsupervised&quot;, &quot;model_agnostic&quot;],
+        save_classifier_results=True,  # per-classifier ACC/AUC, used by the dashboard
+    )
+    evaluator.run([&quot;colon&quot;, &quot;leukemia&quot;, &quot;prostate_GE&quot;], UNSUPERVISED_METHODS + SUPERVISED_METHODS)</code></pre>
+
+      <h2>Your own methods and metrics</h2>
+      <p>A method is a dictionary with a <code>name</code>, a <code>type</code> (<code>"unsupervised"</code>
+      receives <code>X</code>, <code>"supervised"</code> receives <code>X, y</code>), a <code>func</code> that
+      returns one score per feature (higher means more important), and optionally <code>stochastic</code> and
+      <code>params</code>. Custom metrics receive the full data, the selected subset and the labels.</p>
+      <div class="code-title">own_methods.py</div>
+<pre><code>import numpy as np
+from sklearn.neighbors import NearestNeighbors
+from sdufseval import FSEVAL, algs
+
+
+def snn_consistency(X_full, X_sub, y, k=5):
+    &quot;&quot;&quot;Mean fraction of each instance&#x27;s k nearest neighbours that the subset keeps.&quot;&quot;&quot;
+    def neighbours(Z):
+        return NearestNeighbors(n_neighbors=k + 1).fit(Z).kneighbors(Z, return_distance=False)[:, 1:]
+    a, b = neighbours(X_full), neighbours(X_sub)
+    return np.mean([len(np.intersect1d(a[i], b[i])) for i in range(len(a))]) / k
+
+
+if __name__ == &quot;__main__&quot;:
+    evaluator = FSEVAL(
+        output_dir=&quot;results&quot;,
+        data_dir=&quot;datasets&quot;,
+        avg_steps=10,          # repetitions of stochastic methods
+        random_state=0,
+        eval_type=[&quot;supervised&quot;, &quot;unsupervised&quot;, &quot;model_agnostic&quot;, &quot;custom&quot;],
+        custom_metrics={&quot;SNN&quot;: snn_consistency},
+        save_classifier_results=True,
+    )
+    methods = [
+        {&quot;name&quot;: &quot;Random&quot;, &quot;type&quot;: &quot;unsupervised&quot;, &quot;stochastic&quot;: True, &quot;func&quot;: algs.random_scores},
+        {&quot;name&quot;: &quot;MyMethod&quot;, &quot;type&quot;: &quot;supervised&quot;, &quot;func&quot;: lambda X, y: np.abs(np.corrcoef(X.T, y)[-1, :-1])},
+    ]
+    evaluator.run([&quot;colon&quot;, &quot;leukemia&quot;], methods)          # performance and stability
+    evaluator.timer(methods, vary_param=&quot;both&quot;, time_limit=3600)  # runtime, one CPU per call</code></pre>
+      <div class="note">
+        <p><strong>Ties</strong> in the scores are ordered at random, with the seed of the repetition, rather than by column order.</p>
+        <p><strong>Resumable runs:</strong> running the script again skips every (dataset, method) pair that is complete; pairs whose settings changed are recomputed. <code>run(..., force=True)</code> recomputes everything.</p>
+        <p><strong>Custom classifier:</strong> <code>run(..., classifier=...)</code> evaluates ACC and AUC with one scikit-learn classifier instead of the five defaults; its class and parameters are part of the file names, so its results never mix with others.</p>
+      </div>
+
+      <h2>Ranking cache</h2>
+      <p>The scores of every method are cached in <code>results/rankings/</code>, keyed by the function, its
+      parameters, the data and the seed of the repetition. A method is therefore not rerun when only the
+      evaluation settings change. The rankings that <code>run()</code> used can be loaded later:</p>
+      <pre><code>rankings = evaluator.load_rankings(&quot;colon&quot;, methods[1])   # one row per repetition, most important first
+top10 = rankings[0, :10]</code></pre>
+
+      <h2>Output</h2>
+      <p>Each result file has one row per dataset and one column per subset size. The last part of a name records
+      the settings the values depend on, for example <code>SI5_CV5_RS0</code> (5 classifier runs, 5-fold
+      cross-validation, random state 0) or <code>USI10_RS0</code> (10 clustering runs).</p>
+      <table>
+<tr><th>File</th><th>Content</th></tr>
+<tr><td><code>{Method}_{Metric}_{Range}_{Settings}.csv</code></td><td>CLSACC, NMI and MAP per subset size, and ACC/AUC averaged over the classifiers.</td></tr>
+<tr><td><code>{Method}_{Classifier}_{Metric}_{Range}_{Settings}.csv</code></td><td>ACC and AUC of each classifier (<code>save_classifier_results=True</code>).</td></tr>
+<tr><td><code>{Method}_{Metric}_Stability_{Range}_{Settings}.csv</code></td><td>Stability of each performance curve.</td></tr>
+<tr><td><code>{Method}_{Classifier}_{Metric}_Stability_{Range}_{Settings}.csv</code></td><td>Stability of each classifier's ACC and AUC curve (<code>save_classifier_results=True</code>).</td></tr>
+<tr><td><code>time_analysis_features.csv</code>, <code>time_analysis_instances.csv</code></td><td>Runtimes from <code>timer()</code>: one row per method, one column per size; -1 = stopped at the time limit.</td></tr>
+<tr><td><code>time_analysis_exponents.csv</code></td><td>Empirical complexity exponent of each method: the slope of log(time) against log(size).</td></tr>
+<tr><td><code>logs/{kind}_{start}_{hash}.log</code></td><td>Session log of each <code>run()</code> and <code>timer()</code> call: start time in UTC, a hash of the settings that determine the results, the full settings and environment in the header, every finished item and a progress line every 5 minutes.</td></tr>
+<tr><td><code>logs/{kind}_{start}_{hash}_warnings.log</code></td><td>Warnings of that session from all processes, listed once each with the method and dataset they came from; the console stays free of them.</td></tr>
+<tr><td><code>rankings/</code></td><td>Ranking cache.</td></tr>
+</table>
+      <p>To explore your results, upload them with <strong>Import results</strong> on the dashboard, or, when
+      running the dashboard yourself, place them in <code>resources/unsupervised/</code> or
+      <code>resources/supervised/</code>.</p>
+
+      <h2>Benchmark configuration</h2>
+      <p>The benchmark uses 23 datasets from the scikit-feature repository (see <a href="/downloads.html">downloads</a>).
+      Methods marked stochastic are averaged over repetitions. MCFS, SCFS, SOGFS, LLSRFS and BLUFS are
+      unsupervised; they receive the labels only to set the number of clusters to the number of classes.</p>
+      <h3>Unsupervised methods</h3>
+      <table>
+<tr><th>Method</th><th>Description</th><th>Parameters</th></tr>
+<tr><td><code>Variance</code></td><td>Variance of each feature</td><td>&ndash;</td></tr>
+<tr><td><code>Correlation</code></td><td>One minus the mean absolute correlation with the other features</td><td>&ndash;</td></tr>
+<tr><td><code>Laplacian</code></td><td>Laplacian Score on a symmetric binary kNN graph</td><td><code>k=5</code></td></tr>
+<tr><td><code>Random</code></td><td>Random baseline (stochastic)</td><td>&ndash;</td></tr>
+<tr><td><code>VCSDFS</code></td><td>Variance-covariance subspace distance</td><td><code>rho=0.1</code>, <code>itermax=30</code></td></tr>
+<tr><td><code>LIDFS</code></td><td>Local intrinsic dimensionality of each feature</td><td><code>k=5</code></td></tr>
+<tr><td><code>MCFS</code></td><td>Multi-cluster feature selection</td><td>LARS cardinality = all features</td></tr>
+<tr><td><code>SCFS</code></td><td>Subspace clustering guided feature selection</td><td><code>alpha=1</code>, <code>beta=1</code></td></tr>
+<tr><td><code>SOGFS</code></td><td>Structured optimal graph feature selection</td><td><code>k=15</code>, <code>gamma=1</code>, <code>p=0.1</code>, <code>solver="eigh"</code></td></tr>
+<tr><td><code>LLSRFS</code></td><td>Local structure learning and exponentially weighted sparse regression</td><td><code>k=5</code>, <code>para_b=0.5</code>, <code>solver="eigh"</code></td></tr>
+<tr><td><code>BLUFS</code></td><td>Bi-level unsupervised feature selection (stochastic)</td><td><code>beta=lam=alpha=mu=1</code></td></tr>
+</table>
+      <h3>Supervised methods</h3>
+      <table>
+<tr><th>Method</th><th>Description</th><th>Implementation</th></tr>
+<tr><td><code>Fisher</code></td><td>Fisher score</td><td>scikit-learn</td></tr>
+<tr><td><code>MutualInfo</code></td><td>Mutual information (stochastic)</td><td>scikit-learn</td></tr>
+<tr><td><code>RandomForest</code></td><td>Random forest importance, 100 trees (stochastic)</td><td>scikit-learn</td></tr>
+<tr><td><code>ReliefF</code></td><td>ReliefF, 10 neighbours (at most the smallest class size minus one)</td><td>skrebate</td></tr>
+<tr><td><code>mRMR</code></td><td>Minimum redundancy, maximum relevance</td><td>mrmr_selection</td></tr>
+<tr><td><code>STG</code></td><td>Stochastic gates (stochastic)</td><td>stg, torch</td></tr>
+<tr><td><code>LassoNet</code></td><td>Neural network with feature sparsity (stochastic)</td><td>lassonet, torch</td></tr>
+<tr><td><code>HSICLasso</code></td><td>Block HSIC Lasso (stochastic)</td><td>pyHSICLasso</td></tr>
+<tr><td><code>GiniDC</code></td><td>Gini distance correlation with the class (fast filter)</td><td>numpy</td></tr>
+<tr><td><code>KFilter</code></td><td>Fused Kolmogorov filter (fast filter)</td><td>numpy</td></tr>
+</table>
+      <p>References for every method are on the <a href="/references.html">references page</a>.</p>
+      <h3>Evaluation settings</h3>
+      <ul>
+        <li>Random state 43: repetition <i>r</i> uses seed 43 + <i>r</i>; ties between feature scores are broken by a
+        random permutation with the same seed.</li>
+        <li>Feature subsets: 20 sizes from 5% to 100% of the features, and 20 sizes from 0.5% to 10%.</li>
+        <li>Classification: SVM, KNN, XGBoost, random forest and decision tree, 5-fold stratified cross-validation
+        repeated with 5 seeds; ACC and AUC are reported per classifier and as their mean.</li>
+        <li>Clustering: k-means with k equal to the number of classes, repeated with 10 seeds.</li>
+        <li>Stochastic methods: RandomForest, STG, LassoNet and HSIC Lasso are averaged over 10 repetitions, the
+        Random baseline over 100; BLUFS is run once.</li>
+        <li>Runtime: every call in its own process on one CPU core with one thread, after an untimed warm-up, on
+        synthetic data with 100 samples and 1,000 to 20,000 features, or 100 features and 1,000 to 20,000 samples;
+        the median of up to 3 runs, with a time limit of one hour per call. SOGFS and LLSRFS are timed with the
+        authors' original implementations.</li>
+      </ul>
+      <p><a class="btn" href="https://github.com/mrajabinasab/FSEVAL" target="_blank">View FSEVAL on GitHub</a></p>
+
+    </div>
+  </main>
+  <footer class="footer">
+    <span>FSEVAL · University of Southern Denmark · <a href="https://pypi.org/project/sdufseval/" target="_blank">pip install sdufseval</a></span>
+    <span><a href="https://github.com/mrajabinasab/FSEVAL" target="_blank">GitHub</a> · <a href="/citation.html">Cite FSEVAL</a></span>
+  </footer>
+  <script src="/assets/static-site.js"></script>
 </body>
 </html>
