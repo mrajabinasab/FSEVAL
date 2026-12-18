@@ -1,3 +1,4 @@
+[![tests](https://github.com/mrajabinasab/FSEVAL/actions/workflows/tests.yml/badge.svg)](https://github.com/mrajabinasab/FSEVAL/actions/workflows/tests.yml)
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="logo/fseval-lockup-white.svg">
